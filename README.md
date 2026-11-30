@@ -237,14 +237,12 @@ Returns available survey numbers for suggestions.
 
 ### 6. `POST /api/ai/chat`
 Context-bound legal query analysis using verified record facts.
-
 ---
 ## Limitations & Legal Notice
 
 1. **Preliminary Due Diligence Only**: LandGuard is designed solely for informational research and preliminary due diligence. It does **not** constitute legal advice, title insurance, or a formal legal opinion.
 2. **Absence of Record**: Absence of a recorded court case does not guarantee that a property is free from unregistered mortgages, pending notices, family partition claims, or oral agreements.
 3. **Official Verification**: Always obtain a signed 30-year Encumbrance Certificate (EC) from [TNREGINET](https://tnreginet.gov.in), verified Patta/Chitta and FMB sketches from [eservices.tn.gov.in](https://eservices.tn.gov.in), and consult a certified advocate enrolled with the Bar Council of Tamil Nadu.
-
 ---
 ## Deployment Instructions
 
