@@ -16,8 +16,6 @@ let currentLanguage = localStorage.getItem('landguard-language') || 'en';
 let currentTheme = localStorage.getItem('landguard-theme') || 'dark';
 let speechRecognition = null;
 let isRecording = false;
-let voiceRecognitionTimeout = null;
-let voiceDraft = null;
 
 // Complete bilingual translation dictionary
 const TRANSLATIONS = {
@@ -78,6 +76,7 @@ const TRANSLATIONS = {
         feat_3_title: "போலி தரவு இல்லை என்ற உத்தரவாதம்",
         feat_3_desc: "நாங்கள் ஒருபோதும் கற்பனையான வழக்குகள் அல்லது உரிமையாளர்களை உருவாக்க மாட்டோம்.",
         about_title: "LandGuard பற்றி",
+        about_desc_1: "தமிழ்நாடு நில வாங்குபவர்கள், வழக்கறிஞர்கள், மற்றும் நிதி நிறுவனங்களுக்கு நம்பகமான முதற்கட்ட ஆய்வு தகவல்களை வழங்குவதற்காக LandGuard உருவாக்கப்பட்டுள்ளது."
         about_desc_1: "தமிழ்நாடு நில வாங்குபவர்கள், வழக்கறிஞர்கள், மற்றும் நிதி நிறுவனங்களுக்கு நம்பகமான முதற்கட்ட ஆய்வு தகவல்களை வழங்குவதற்காக LandGuard உருவாக்கப்பட்டுள்ளது.",
         toast_copied: "அறிக்கை சுருக்கம் நகலெடுக்கப்பட்டது",
         toast_cnr_copied: "CNR எண் நகலெடுக்கப்பட்டது",
@@ -140,6 +139,7 @@ const TRANSLATIONS = {
         feat_3_title: "Zero Fabrication Guarantee",
         feat_3_desc: "We never invent court cases, owners, or risk values. When unindexed, we return an honest 'No verified record found' status.",
         about_title: "About LandGuard",
+        about_desc_1: "LandGuard is developed for Tamil Nadu property buyers, advocates, and lending institutions seeking verifiable preliminary due diligence."
         about_desc_1: "LandGuard is developed for Tamil Nadu property buyers, advocates, and lending institutions seeking verifiable preliminary due diligence.",
         toast_copied: "Report abstract copied to clipboard",
         toast_cnr_copied: "CNR number copied to clipboard",
@@ -335,6 +335,7 @@ async function initLocationHierarchy() {
                     data.results.forEach(v => {
                         const item = document.createElement('div');
                         item.classList.add('suggestion-item');
+                        item.textContent = v.name;
 
                         // Highlight matched query in suggestion
                         const lowerName = v.name.toLowerCase();
@@ -369,6 +370,7 @@ async function initLocationHierarchy() {
         }, 180);
     });
 
+    // Survey Suggestions on focus
     // Keyboard navigation in village autocomplete
     handleKeyboardSuggestions(villageInput, villageSuggestions, (val) => {
         villageInput.value = val;
@@ -395,13 +397,15 @@ async function initLocationHierarchy() {
     });
 
     document.addEventListener('click', (e) => {
-        if (!e.target.closest('#villageInput') && !e.target.closest('#villageSuggestions') && !e.target.closest('#villageClearBtn')) {
-            villageSuggestions.classList.remove('active');
-        }
-        if (!e.target.closest('#surveyInput') && !e.target.closest('#surveySuggestions') && !e.target.closest('#surveyClearBtn')) {
-            surveySuggestions.classList.remove('active');
-        }
-    });
+        if (!e.target.closest('#villageInput') && !e.target.closest('#villageSuggestions')) {
+            if (!e.target.closest('#villageInput') && !e.target.closest('#villageSuggestions') && !e.target.closest('#villageClearBtn')) {
+                villageSuggestions.classList.remove('active');
+            }
+            if (!e.target.closest('#surveyInput') && !e.target.closest('#surveySuggestions')) {
+                if (!e.target.closest('#surveyInput') && !e.target.closest('#surveySuggestions') && !e.target.closest('#surveyClearBtn')) {
+                    surveySuggestions.classList.remove('active');
+                }
+            });
 }
 
 function handleKeyboardSuggestions(inputEl, dropdownEl, onSelect) {
@@ -466,6 +470,7 @@ async function loadSurveySuggestions(villageName) {
             data.results.forEach(sn => {
                 const item = document.createElement('div');
                 item.classList.add('suggestion-item');
+                item.textContent = `Survey ${sn}`;
                 item.innerHTML = `Survey <strong class="match-highlight">${escapeHtml(sn)}</strong>`;
                 item.addEventListener('click', () => {
                     surveyInput.value = sn;
@@ -788,11 +793,13 @@ function renderRiskCard(risk) {
 
             el.innerHTML = `
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                    <strong style="color: var(--text-primary); font-size: 0.9rem;">${f.name}</strong>
                     <strong style="color: var(--text-primary); font-size: 0.9rem;">${escapeHtml(f.name)}</strong>
                     <span class="status-badge" style="background: ${f.severity === 'danger' ? 'rgba(239,68,68,0.2)' : f.severity === 'warning' ? 'rgba(245,158,11,0.2)' : 'rgba(16,185,129,0.2)'}; color: ${f.severity === 'danger' ? '#ef4444' : f.severity === 'warning' ? '#f59e0b' : '#10b981'}; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: 700;">
                         ${f.weight > 0 ? '+' + f.weight + ' pts' : '0 pts'}
                     </span>
                 </div>
+                <p style="margin: 0; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4;">${f.description}</p>
                 <p style="margin: 0; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4;">${escapeHtml(f.description)}</p>
                 ${jumpBtnHtml}
             `;
@@ -822,6 +829,13 @@ function renderOwnerDetails(owner) {
     if (!owner) return;
     const statusClass = owner.verification_status === 'VERIFIED' ? 'status-badge clear' : 'status-badge pending';
     container.innerHTML = `
+        <div class="detail-row"><span class="detail-label">Titleholder Name</span><span class="detail-value font-bold">${owner.name}</span></div>
+        <div class="detail-row"><span class="detail-label">Father / Spouse Name</span><span class="detail-value">${owner.father_name}</span></div>
+        <div class="detail-row"><span class="detail-label">Deed Registration Date</span><span class="detail-value mono">${owner.registration_date}</span></div>
+        <div class="detail-row"><span class="detail-label">Statutory Source</span><span class="detail-value provenance-source">${owner.source_name || 'Tamil Nadu Land Records Registry (e-Services)'}</span></div>
+        <div class="detail-row"><span class="detail-label">Source Reference</span><span class="detail-value mono">${owner.source_reference || 'N/A'}</span></div>
+        <div class="detail-row"><span class="detail-label">Verification Date</span><span class="detail-value provenance-date mono">${owner.last_verified_at || 'Unverified'}</span></div>
+        <div class="detail-row"><span class="detail-label">Verification Status</span><span class="detail-value"><span class="${statusClass}">${owner.verification_status || 'DEMO'}</span></span></div>
         <div class="detail-row"><span class="detail-label">Titleholder Name</span><span class="detail-value font-bold">${escapeHtml(owner.name)}</span></div>
         <div class="detail-row"><span class="detail-label">Father / Spouse Name</span><span class="detail-value">${escapeHtml(owner.father_name)}</span></div>
         <div class="detail-row"><span class="detail-label">Deed Registration Date</span><span class="detail-value mono">${escapeHtml(owner.registration_date)}</span></div>
@@ -837,6 +851,12 @@ function renderLandDetails(land) {
     const container = document.getElementById('landDetails');
     if (!land) return;
     container.innerHTML = `
+        <div class="detail-row"><span class="detail-label">Survey Number</span><span class="detail-value font-bold mono">${land.surveyNo}</span></div>
+        <div class="detail-row"><span class="detail-label">Subdivision</span><span class="detail-value mono">${land.subdivision || 'N/A'}</span></div>
+        <div class="detail-row"><span class="detail-label">Total Extent / Area</span><span class="detail-value">${land.extent}</span></div>
+        <div class="detail-row"><span class="detail-label">Revenue Classification</span><span class="detail-value">${land.classification}</span></div>
+        <div class="detail-row"><span class="detail-label">Patta Passbook No.</span><span class="detail-value mono">${land.passbook}</span></div>
+        <div class="detail-row"><span class="detail-label">Guideline / Market Estimate</span><span class="detail-value mono">${land.marketValue}</span></div>
         <div class="detail-row"><span class="detail-label">Survey Number</span><span class="detail-value font-bold mono">${escapeHtml(land.surveyNo)}</span></div>
         <div class="detail-row"><span class="detail-label">Subdivision</span><span class="detail-value mono">${escapeHtml(land.subdivision || 'N/A')}</span></div>
         <div class="detail-row"><span class="detail-label">Total Extent / Area</span><span class="detail-value">${escapeHtml(land.extent)}</span></div>
@@ -858,39 +878,49 @@ function renderCourtCases(cases) {
         return;
     }
 
-    const filtered = currentCourtFilter === 'stay' ? cases.filter(c => c.has_stay_injunction) : cases;
+    container.innerHTML = cases.map(c => {
+        const filtered = currentCourtFilter === 'stay' ? cases.filter(c => c.has_stay_injunction) : cases;
 
-    if (filtered.length === 0) {
-        container.innerHTML = `
+        if (filtered.length === 0) {
+            container.innerHTML = `
             <div style="padding: 16px; text-align: center; color: var(--muted);">
                 <strong style="display: block; margin-bottom: 4px;">No Injunctions in Filter</strong>
                 <span style="font-size: 0.85rem;">None of the recorded suits currently carry an active interim injunction or stay order.</span>
             </div>
         `;
-        return;
-    }
+            return;
+        }
 
-    container.innerHTML = filtered.map(c => {
-        const statusBadgeClass = c.verification_status === 'VERIFIED' ? 'status-badge clear' : 'status-badge pending';
-        const cnrBtn = c.cnr_number ? `
+        container.innerHTML = filtered.map(c => {
+            const statusBadgeClass = c.verification_status === 'VERIFIED' ? 'status-badge clear' : 'status-badge pending';
+            const cnrBtn = c.cnr_number ? `
             <button type="button" class="copy-chip-btn copy-cnr-btn" data-cnr="${escapeHtml(c.cnr_number)}" title="Copy CNR Number">
                 Copy CNR
             </button>
         ` : '';
 
-        return `
+            return `
         <div class="court-case-item">
             <div class="case-header">
                 <div>
+                    <span class="case-number">${c.case_number}</span>
+                    <span style="font-size: 0.8rem; color: var(--faint); margin-left: 8px;">CNR: <span class="mono">${c.cnr_number || 'N/A'}</span></span>
                     <span class="case-number">${escapeHtml(c.case_number)}</span>
                     <span style="font-size: 0.8rem; color: var(--faint); margin-left: 8px;">CNR: <span class="mono">${escapeHtml(c.cnr_number || 'N/A')}</span>${cnrBtn}</span>
                 </div>
                 <div style="display: flex; gap: 6px; align-items: center;">
+                    <span class="${statusBadgeClass}">${c.verification_status || 'DEMO'}</span>
+                    <span class="status-badge active">${c.current_status}</span>
                     <span class="${statusBadgeClass}">${escapeHtml(c.verification_status || 'DEMO')}</span>
                     <span class="status-badge active">${escapeHtml(c.current_status)}</span>
                 </div>
             </div>
             <div class="case-details">
+                <div class="case-detail"><span class="case-detail-label">Court</span><span>${c.court_name}</span></div>
+                <div class="case-detail"><span class="case-detail-label">Type & Date</span><span>${c.case_type} &bull; Filed: <span class="mono">${c.filing_date}</span></span></div>
+                <div class="case-detail"><span class="case-detail-label">Parties</span><span>${c.petitioner} <em>vs.</em> ${c.respondent}</span></div>
+                <div class="case-detail"><span class="case-detail-label">Source</span><span class="provenance-source">${c.source_name || 'eCourts Services (NJDG)'} (<span class="mono">${c.source_reference || c.case_number}</span>)</span></div>
+                <div class="case-detail"><span class="case-detail-label">Verified At</span><span class="provenance-date mono">${c.last_verified_at || 'Unverified'}</span></div>
                 <div class="case-detail"><span class="case-detail-label">Court</span><span>${escapeHtml(c.court_name)}</span></div>
                 <div class="case-detail"><span class="case-detail-label">Type & Date</span><span>${escapeHtml(c.case_type)} &bull; Filed: <span class="mono">${escapeHtml(c.filing_date)}</span></span></div>
                 <div class="case-detail"><span class="case-detail-label">Parties</span><span>${escapeHtml(c.petitioner)} <em>vs.</em> ${escapeHtml(c.respondent)}</span></div>
@@ -898,11 +928,13 @@ function renderCourtCases(cases) {
                 <div class="case-detail"><span class="case-detail-label">Verified At</span><span class="provenance-date mono">${escapeHtml(c.last_verified_at || 'Unverified')}</span></div>
                 ${c.has_stay_injunction ? '<div style="color: var(--negative-ink); font-weight: 600; margin-top: 4px;">Active Interim Injunction / Stay Order Restraining Transfer</div>' : ''}
                 ${c.is_demo ? '<div style="font-size: 11px; color: var(--warning-ink); margin-top: 2px;">[DEMO RECORD &mdash; Sample Benchmark &bull; Not Admissible as Legal Evidence]</div>' : ''}
+                <div style="margin-top: 6px; font-style: italic; color: var(--muted);">${c.case_summary || ''}</div>
                 <div style="margin-top: 6px; font-style: italic; color: var(--muted);">${escapeHtml(c.case_summary || '')}</div>
                 ${c.history && c.history.length > 0 ? `
                     <div style="margin-top: 8px; border-top: 1px solid var(--rule); padding-top: 6px;">
                         <span style="font-size: 0.75rem; font-weight: 600; color: var(--faint);">Recorded Proceedings (${c.history.length} orders):</span>
                         <ul style="margin: 4px 0 0 16px; padding: 0; font-size: 0.8rem; color: var(--muted);">
+                            ${c.history.map(h => `<li><strong class="mono">${h.hearing_date}:</strong> ${h.order_summary} (Next: <span class="mono">${h.next_hearing_date || 'N/A'}</span>)</li>`).join('')}
                             ${c.history.map(h => `<li><strong class="mono">${escapeHtml(h.hearing_date)}:</strong> ${escapeHtml(h.order_summary)} (Next: <span class="mono">${escapeHtml(h.next_hearing_date || 'N/A')}</span>)</li>`).join('')}
                         </ul>
                     </div>
@@ -910,61 +942,69 @@ function renderCourtCases(cases) {
             </div>
         </div>
     `;
-    }).join('');
+        }).join('');
 
-    container.querySelectorAll('.copy-cnr-btn').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const cnr = btn.getAttribute('data-cnr');
-            if (cnr) copyToClipboard(cnr, t('toast_cnr_copied'));
+        container.querySelectorAll('.copy-cnr-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const cnr = btn.getAttribute('data-cnr');
+                if (cnr) copyToClipboard(cnr, t('toast_cnr_copied'));
+            });
         });
-    });
-}
+    }
 
 function renderEncumbrances(encList) {
-    const container = document.getElementById('encDetails');
-    if (!encList || encList.length === 0) {
-        container.innerHTML = `
+            const container = document.getElementById('encDetails');
+            if (!encList || encList.length === 0) {
+                container.innerHTML = `
             <div style="padding: 16px; text-align: center; color: var(--positive-ink);">
                 <strong style="display: block; margin-bottom: 4px;">Clear Encumbrance Certificate</strong>
                 <span style="font-size: 0.85rem; color: var(--muted);">No adverse registered mortgage, lien, or court attachment found in this record.</span>
             </div>
         `;
-        return;
-    }
+                return;
+            }
 
-    const filtered = currentEncFilter === 'mortgage'
-        ? encList.filter(e => /mortgage|hypothec|loan/i.test(e.nature_of_deed || ''))
-        : encList;
+            container.innerHTML = encList.map(e => {
+                const filtered = currentEncFilter === 'mortgage'
+                    ? encList.filter(e => /mortgage|hypothec|loan/i.test(e.nature_of_deed || ''))
+                    : encList;
 
-    if (filtered.length === 0) {
-        container.innerHTML = `
+                if (filtered.length === 0) {
+                    container.innerHTML = `
             <div style="padding: 16px; text-align: center; color: var(--muted);">
                 <strong style="display: block; margin-bottom: 4px;">No Mortgages in Filter</strong>
                 <span style="font-size: 0.85rem;">No active bank mortgages recorded in this encumbrance certificate.</span>
             </div>
         `;
-        return;
-    }
+                    return;
+                }
 
-    container.innerHTML = filtered.map(e => {
-        const statusBadgeClass = e.verification_status === 'VERIFIED' ? 'status-badge clear' : 'status-badge pending';
-        const docBtn = e.document_number ? `
+                container.innerHTML = filtered.map(e => {
+                    const statusBadgeClass = e.verification_status === 'VERIFIED' ? 'status-badge clear' : 'status-badge pending';
+                    const docBtn = e.document_number ? `
             <button type="button" class="copy-chip-btn copy-doc-btn" data-doc="${escapeHtml(e.document_number)}" title="Copy Document Number">
                 Copy Doc
             </button>
         ` : '';
 
-        return `
+                    return `
         <div class="encumbrance-item">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                <strong style="color: var(--text); font-size: 0.9rem;">${e.nature_of_deed}</strong>
                 <strong style="color: var(--text); font-size: 0.9rem;">${escapeHtml(e.nature_of_deed)}</strong>
                 <div style="display: flex; gap: 6px; align-items: center;">
+                    <span class="${statusBadgeClass}">${e.verification_status || 'DEMO'}</span>
+                    <span class="status-badge pending">${e.status}</span>
                     <span class="${statusBadgeClass}">${escapeHtml(e.verification_status || 'DEMO')}</span>
                     <span class="status-badge pending">${escapeHtml(e.status)}</span>
                 </div>
             </div>
             <div style="font-size: 0.85rem; color: var(--muted); line-height: 1.45;">
+                <div><span class="case-detail-label">Document:</span> <span class="mono">${e.document_number || 'N/A'}</span> &bull; <strong>SRO:</strong> ${e.sro_office || 'N/A'}</div>
+                <div><span class="case-detail-label">Parties:</span> Executant: ${e.executant || 'N/A'} &bull; Claimant: ${e.claimant || 'N/A'}</div>
+                ${e.mortgage_amount_inr ? `<div><span class="case-detail-label">Amount:</span> <span class="mono">${e.mortgage_amount_inr}</span></div>` : ''}
+                <div><span class="case-detail-label">Source:</span> <span class="provenance-source">${e.source_name || 'TNREGINET'}</span> &bull; <strong>Verified At:</strong> <span class="provenance-date mono">${e.last_verified_at || 'Unverified'}</span></div>
                 <div><span class="case-detail-label">Document:</span> <span class="mono">${escapeHtml(e.document_number || 'N/A')}</span>${docBtn} &bull; <strong>SRO:</strong> ${escapeHtml(e.sro_office || 'N/A')}</div>
                 <div><span class="case-detail-label">Parties:</span> Executant: ${escapeHtml(e.executant || 'N/A')} &bull; Claimant: ${escapeHtml(e.claimant || 'N/A')}</div>
                 ${e.mortgage_amount_inr ? `<div><span class="case-detail-label">Amount:</span> <span class="mono">${escapeHtml(e.mortgage_amount_inr)}</span></div>` : ''}
@@ -973,135 +1013,143 @@ function renderEncumbrances(encList) {
             </div>
         </div>
     `;
-    }).join('');
+                }).join('');
 
-    container.querySelectorAll('.copy-doc-btn').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const doc = btn.getAttribute('data-doc');
-            if (doc) copyToClipboard(doc, t('toast_doc_copied'));
-        });
-    });
-}
+                container.querySelectorAll('.copy-doc-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const doc = btn.getAttribute('data-doc');
+                        if (doc) copyToClipboard(doc, t('toast_doc_copied'));
+                    });
+                });
+            }
 
 function setMapTileLayer(type) {
-    if (!mapInstance) return;
-    if (mapTileLayer) {
-        mapInstance.removeLayer(mapTileLayer);
-    }
-    currentMapLayerType = type;
-    if (type === 'satellite') {
-        mapTileLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-            attribution: '&copy; Esri &mdash; Earthstar Geographics',
-            maxZoom: 18
-        });
-    } else {
-        mapTileLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-            maxZoom: 18
-        });
-    }
-    mapTileLayer.addTo(mapInstance);
+                    if (!mapInstance) return;
+                    if (mapTileLayer) {
+                        mapInstance.removeLayer(mapTileLayer);
+                    }
+                    currentMapLayerType = type;
+                    if (type === 'satellite') {
+                        mapTileLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                            attribution: '&copy; Esri &mdash; Earthstar Geographics',
+                            maxZoom: 18
+                        });
+                    } else {
+                        mapTileLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                            maxZoom: 18
+                        });
+                    }
+                    mapTileLayer.addTo(mapInstance);
 
-    const btnStreet = document.getElementById('btnStreetLayer');
-    const btnSat = document.getElementById('btnSatelliteLayer');
-    if (btnStreet && btnSat) {
-        btnStreet.classList.toggle('active', type === 'street');
-        btnSat.classList.toggle('active', type === 'satellite');
-    }
-}
+                    const btnStreet = document.getElementById('btnStreetLayer');
+                    const btnSat = document.getElementById('btnSatelliteLayer');
+                    if (btnStreet && btnSat) {
+                        btnStreet.classList.toggle('active', type === 'street');
+                        btnSat.classList.toggle('active', type === 'satellite');
+                    }
+                }
 
 function renderApproximateMap(record) {
-    const mapContainer = document.getElementById('gisMap');
-    if (!mapContainer || typeof L === 'undefined') return;
+                    const mapContainer = document.getElementById('gisMap');
+                    if (!mapContainer || typeof L === 'undefined') return;
 
-    if (mapInstance) {
-        mapInstance.remove();
-        mapInstance = null;
-        mapTileLayer = null;
-    }
-    mapContainer.innerHTML = '';
+                    if (mapInstance) {
+                        mapInstance.remove();
+                        mapInstance = null;
+                        mapTileLayer = null;
+                    }
+                    mapContainer.innerHTML = '';
 
-    const coords = record.location.coordinates || { latitude: 11.0168, longitude: 76.9558 };
-    const lat = coords.latitude;
-    const lng = coords.longitude;
+                    const coords = record.location.coordinates || { latitude: 11.0168, longitude: 76.9558 };
+                    const lat = coords.latitude;
+                    const lng = coords.longitude;
 
-    try {
-        mapInstance = L.map('gisMap', {
-            center: [lat, lng],
-            zoom: 13,
-            scrollWheelZoom: false
-        });
+                    try {
+                        mapInstance = L.map('gisMap', {
+                            center: [lat, lng],
+                            zoom: 13,
+                            scrollWheelZoom: false
+                        });
 
-        setMapTileLayer(currentMapLayerType || 'street');
+                        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                            maxZoom: 18
+                        }).addTo(mapInstance);
+                        setMapTileLayer(currentMapLayerType || 'street');
 
-        const circle = L.circle([lat, lng], {
-            color: record.risk.color,
-            fillColor: record.risk.color,
-            fillOpacity: 0.25,
-            radius: 800
-        }).addTo(mapInstance);
+                        const circle = L.circle([lat, lng], {
+                            color: record.risk.color,
+                            fillColor: record.risk.color,
+                            fillOpacity: 0.25,
+                            radius: 800
+                        }).addTo(mapInstance);
 
-        circle.bindPopup(`
+                        circle.bindPopup(`
             <div style="font-family: var(--font-body); font-size: 0.85rem; padding: 4px;">
+                <strong>${record.location.village}</strong> (Approximate Centroid)<br>
+                <span>Survey Plot: ${record.location.surveyNumber}</span><br>
+                <span>Risk Level: <strong>${record.risk.level}</strong></span>
                 <strong>${escapeHtml(record.location.village)}</strong> (Approximate Centroid)<br>
                 <span>Survey Plot: ${escapeHtml(record.location.surveyNumber)}</span><br>
                 <span>Risk Level: <strong>${escapeHtml(record.risk.level)}</strong></span>
             </div>
         `);
 
-        setTimeout(() => {
-            if (mapInstance) mapInstance.invalidateSize();
-        }, 300);
+                        setTimeout(() => {
+                            if (mapInstance) mapInstance.invalidateSize();
+                        }, 300);
 
-    } catch (e) {
-        console.warn('Leaflet map render warning:', e.message);
-    }
-}
+                    } catch (e) {
+                        console.warn('Leaflet map render warning:', e.message);
+                    }
+                }
 
 async function renderAiAnalystNotes(record) {
-    const container = document.getElementById('aiAnalystDetails');
-    const badge = document.getElementById('aiModelBadge');
-    container.innerHTML = `<div style="color: var(--text-muted); font-size: 0.9rem;">Generating verified legal context analysis...</div>`;
+                    const container = document.getElementById('aiAnalystDetails');
+                    const badge = document.getElementById('aiModelBadge');
+                    container.innerHTML = `<div style="color: var(--text-muted); font-size: 0.9rem;">Generating verified legal context analysis...</div>`;
 
-    try {
-        const res = await fetch('/api/ai/chat', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                query: "Summarize legal risk and title findings for preliminary due diligence",
-                analysis_context_id: record.analysis_context_id,
-                language: currentLanguage
-            })
-        });
-        const data = await res.json();
-        if (data.status === 'success' && data.response) {
-            badge.textContent = data.source === 'gemini_llm' ? 'Gemini AI Verified' : 'Context-Bound Legal Reasoning';
-            latestAiAnalysisText = data.response;
-            container.innerHTML = `
+                    try {
+                        const res = await fetch('/api/ai/chat', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                query: "Summarize legal risk and title findings for preliminary due diligence",
+                                record: record,
+                                language: currentLanguage
+                            })
+                        });
+                        const data = await res.json();
+                        if (data.status === 'success' && data.response) {
+                            badge.textContent = data.source === 'gemini_llm' ? 'Gemini AI Verified' : 'Context-Bound Legal Reasoning';
+                            latestAiAnalysisText = data.response;
+                            container.innerHTML = `
+                <div style="line-height: 1.6; font-size: 0.95rem; color: var(--text-secondary); white-space: pre-line;">
+                    ${data.response}
                 <div class="ai-analysis-formatted" style="line-height: 1.6; font-size: 0.95rem; color: var(--text-secondary);">
                     ${formatMarkdown(data.response)}
                 </div>
             `;
-        }
-    } catch (err) {
-        const fallback = record.is_demo
-            ? 'This is demonstration data and must not be treated as an actual legal record.'
-            : 'No verified legal record is available for analysis.';
-        latestAiAnalysisText = fallback;
-        container.innerHTML = `<div style="color: var(--text-muted);">${escapeHtml(fallback)}</div>`;
-    }
-}
+                        }
+                    } catch (err) {
+                        container.innerHTML = `<div style="color: var(--text-muted);">Due diligence notes based on verified records: Title registered under ${record.parcel.owner.name} with ${record.courtCases.length} court proceedings recorded.</div>`;
+                        const fallback = `Due diligence notes based on verified records: Title registered under ${record.parcel.owner.name} with ${record.courtCases.length} court proceedings recorded.`;
+                        latestAiAnalysisText = fallback;
+                        container.innerHTML = `<div style="color: var(--text-muted);">${escapeHtml(fallback)}</div>`;
+                    }
+                }
 
 function renderSourcesList(record) {
-    const container = document.getElementById('sourcesList');
-    if (!container) return;
+                    const container = document.getElementById('sourcesList');
+                    if (!container) return;
 
-    const ownerSrc = record.parcel && record.parcel.owner ? record.parcel.owner : {};
-    const firstCase = (record.courtCases && record.courtCases[0]) || {};
-    const firstEnc = (record.encumbrances && record.encumbrances[0]) || {};
+                    const ownerSrc = record.parcel && record.parcel.owner ? record.parcel.owner : {};
+                    const firstCase = (record.courtCases && record.courtCases[0]) || {};
+                    const firstEnc = (record.encumbrances && record.encumbrances[0]) || {};
 
-    container.innerHTML = `
+                    container.innerHTML = `
         <div class="source-item">
             <div>
                 <span class="source-name">1. Statutory Land Revenue Registry</span>
@@ -1133,485 +1181,298 @@ function renderSourcesList(record) {
             <span class="status-badge ${firstEnc.verification_status === 'VERIFIED' ? 'clear' : 'pending'}">${firstEnc.verification_status || 'DEMO'}</span>
         </div>
     `;
-}
+                }
 
 // ============================================
 // Reference Example Chips Handler
 // ============================================
 function initSampleChips() {
-    document.querySelectorAll('.example-chip').forEach(chip => {
-        chip.addEventListener('click', async () => {
-            const dist = chip.getAttribute('data-dist');
-            const taluk = chip.getAttribute('data-taluk');
-            const village = chip.getAttribute('data-village');
-            const survey = chip.getAttribute('data-survey');
+                    document.querySelectorAll('.example-chip').forEach(chip => {
+                        chip.addEventListener('click', async () => {
+                            const dist = chip.getAttribute('data-dist');
+                            const taluk = chip.getAttribute('data-taluk');
+                            const village = chip.getAttribute('data-village');
+                            const survey = chip.getAttribute('data-survey');
 
-            const distSelect = document.getElementById('districtSelect');
-            const talukSelect = document.getElementById('talukSelect');
-            const villageInput = document.getElementById('villageInput');
-            const surveyInput = document.getElementById('surveyInput');
+                            const distSelect = document.getElementById('districtSelect');
+                            const talukSelect = document.getElementById('talukSelect');
+                            const villageInput = document.getElementById('villageInput');
+                            const surveyInput = document.getElementById('surveyInput');
 
-            distSelect.value = dist;
-            distSelect.dispatchEvent(new Event('change'));
+                            distSelect.value = dist;
+                            distSelect.dispatchEvent(new Event('change'));
 
-            // Allow taluks to populate
-            setTimeout(() => {
-                talukSelect.value = taluk;
-                talukSelect.disabled = false;
-                villageInput.value = village;
-                villageInput.disabled = false;
-                surveyInput.value = survey;
-                hideAlert();
-                executeSearch({ district: dist, taluk, village, surveyNumber: survey });
-            }, 300);
-        });
-    });
-}
+                            // Allow taluks to populate
+                            setTimeout(() => {
+                                talukSelect.value = taluk;
+                                talukSelect.disabled = false;
+                                villageInput.value = village;
+                                villageInput.disabled = false;
+                                surveyInput.value = survey;
+                                hideAlert();
+                                executeSearch({ district: dist, taluk, village, surveyNumber: survey });
+                            }, 300);
+                        });
+                    });
+                }
 
 // ============================================
 // Voice Recognition (ta-IN, en-IN)
 // ============================================
 function initVoiceRecognition() {
-    const voiceBtn = document.getElementById('voiceBtn');
-    const voiceStatusBanner = document.getElementById('voiceStatusBanner');
-    const voiceStatusText = document.getElementById('voiceStatusText');
-    const voiceCancelBtn = document.getElementById('voiceCancelBtn');
+                    const voiceBtn = document.getElementById('voiceBtn');
+                    const voiceStatusBanner = document.getElementById('voiceStatusBanner');
+                    const voiceStatusText = document.getElementById('voiceStatusText');
+                    const voiceCancelBtn = document.getElementById('voiceCancelBtn');
 
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+                    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
 
-    if (!SpeechRec) {
-        if (voiceBtn) {
-            voiceBtn.title = "Web Speech API is not supported in this browser. Please use Chrome or Edge.";
-            voiceBtn.style.opacity = '0.7';
-            voiceBtn.setAttribute('aria-disabled', 'true');
-            voiceBtn.addEventListener('click', () => showAlert(currentLanguage === 'ta'
-                ? 'இந்த பிரவுசரில் குரல் அறிதல் ஆதரிக்கப்படவில்லை. Chrome அல்லது Edge-ஐ முயற்சிக்கவும்.'
-                : 'Voice recognition is not supported in this browser. Please use Chrome or Edge.'));
-        }
-        return;
-    }
+                    if (!SpeechRec) {
+                        if (voiceBtn) {
+                            voiceBtn.title = "Web Speech API is not supported in this browser. Please use Chrome or Edge.";
+                            voiceBtn.style.opacity = '0.7';
+                        }
+                        return;
+                    }
 
-    speechRecognition = new SpeechRec();
-    speechRecognition.continuous = false;
-    speechRecognition.interimResults = false;
+                    speechRecognition = new SpeechRec();
+                    speechRecognition.continuous = false;
+                    speechRecognition.interimResults = false;
 
-    voiceBtn.addEventListener('click', () => {
-        if (isRecording) {
-            stopVoice();
-            return;
-        }
-        startVoice();
-    });
+                    voiceBtn.addEventListener('click', () => {
+                        if (isRecording) {
+                            stopVoice();
+                            return;
+                        }
+                        startVoice();
+                    });
 
-    if (voiceCancelBtn) {
-        voiceCancelBtn.addEventListener('click', stopVoice);
-    }
+                    if (voiceCancelBtn) {
+                        voiceCancelBtn.addEventListener('click', stopVoice);
+                    }
 
-    function startVoice() {
-        const langCode = currentLanguage === 'ta' ? 'ta-IN' : 'en-IN';
-        speechRecognition.lang = langCode;
+                    function startVoice() {
+                        const langCode = currentLanguage === 'ta' ? 'ta-IN' : 'en-IN';
+                        speechRecognition.lang = langCode;
 
-        try {
-            speechRecognition.start();
-            isRecording = true;
-            voiceBtn.classList.add('recording');
-            voiceStatusBanner.style.display = 'flex';
-            voiceStatusText.textContent = currentLanguage === 'ta'
-                ? 'பேசுங்கள்... மாவட்டம், தாலுகா, கிராமம், சர்வே எண் கூறவும் (எ.கா: கோயம்புத்தூர் ஆலந்துறை சர்வே 142/1)'
-                : 'Listening... Speak District, Taluk, Village, and Survey Number (e.g. Coimbatore South Alanthurai Survey 142/1)';
-            clearTimeout(voiceRecognitionTimeout);
-            voiceRecognitionTimeout = setTimeout(() => {
-                if (!isRecording) return;
-                stopVoice();
-                showAlert(currentLanguage === 'ta'
-                    ? 'குரல் உள்ளீடு நேரம் முடிந்தது. மீண்டும் முயற்சித்து தெளிவாகப் பேசவும்.'
-                    : 'Voice input timed out. Please try again and speak clearly.');
-            }, 12000);
-        } catch (e) {
-            console.warn('Speech recognition start failed:', e);
-            showAlert(currentLanguage === 'ta'
-                ? 'குரல் அறிதலைத் தொடங்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.'
-                : 'Could not start voice recognition. Please try again.');
-        }
-    }
+                        try {
+                            speechRecognition.start();
+                            isRecording = true;
+                            voiceBtn.classList.add('recording');
+                            voiceStatusBanner.style.display = 'flex';
+                            voiceStatusText.textContent = currentLanguage === 'ta'
+                                ? 'பேசுங்கள்... மாவட்டம், தாலுகா, கிராமம், சர்வே எண் கூறவும் (எ.கா: கோயம்புத்தூர் ஆலந்துறை சர்வே 142/1)'
+                                : 'Listening... Speak District, Taluk, Village, and Survey Number (e.g. Coimbatore South Alanthurai Survey 142/1)';
+                        } catch (e) {
+                            console.warn('Speech recognition start failed:', e);
+                        }
+                    }
 
-    function stopVoice() {
-        clearTimeout(voiceRecognitionTimeout);
-        voiceRecognitionTimeout = null;
-        if (speechRecognition && isRecording) {
-            try { speechRecognition.stop(); } catch (_) { }
-        }
-        isRecording = false;
-        voiceBtn.classList.remove('recording');
-        voiceStatusBanner.style.display = 'none';
-    }
+                    function stopVoice() {
+                        if (speechRecognition && isRecording) {
+                            try { speechRecognition.stop(); } catch (_) { }
+                        }
+                        isRecording = false;
+                        voiceBtn.classList.remove('recording');
+                        voiceStatusBanner.style.display = 'none';
+                    }
 
-    speechRecognition.onresult = (event) => {
-        const transcript = event.results && event.results[0] && event.results[0][0]
-            ? event.results[0][0].transcript.trim()
-            : '';
-        stopVoice();
-        if (!transcript) {
-            showAlert(currentLanguage === 'ta' ? 'குரல் உள்ளீடு கேட்கப்படவில்லை. மீண்டும் முயற்சிக்கவும்.' : 'No speech was detected. Please try again.');
-            return;
-        }
-        parseVoiceTranscript(transcript);
-    };
+                    speechRecognition.onresult = (event) => {
+                        const transcript = event.results[0][0].transcript.trim();
+                        stopVoice();
+                        parseVoiceTranscript(transcript);
+                    };
 
-    speechRecognition.onerror = (event) => {
-        stopVoice();
-        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-            showAlert(currentLanguage === 'ta'
-                ? 'மைக்ரோஃபோன் அனுமதி மறுக்கப்பட்டது. பிரவுசர் அமைப்புகளில் மைக்ரோஃபோனை இயக்கவும்.'
-                : 'Microphone permission denied. Please allow microphone access in your browser settings.');
-        } else if (event.error === 'no-speech') {
-            showAlert(currentLanguage === 'ta' ? 'பேச்சு கேட்கப்படவில்லை. மீண்டும் முயற்சிக்கவும்.' : 'No speech was detected. Please try again.');
-        } else if (event.error === 'network') {
-            showAlert(currentLanguage === 'ta' ? 'குரல் அறிதல் நெட்வொர்க் பிழை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.' : 'Voice recognition had a network error. Check your connection and try again.');
-        } else if (event.error !== 'aborted') {
-            showAlert(currentLanguage === 'ta' ? 'குரல் அறிதல் பிழை. மீண்டும் முயற்சிக்கவும்.' : 'Voice recognition could not understand that. Please try again.');
-        }
-    };
+                    speechRecognition.onerror = (event) => {
+                        stopVoice();
+                        if (event.error === 'not-allowed') {
+                            showAlert(currentLanguage === 'ta'
+                                ? 'மைக்ரோஃபோன் அனுமதி மறுக்கப்பட்டது. பிரவுசர் அமைப்புகளில் மைக்ரோஃபோனை இயக்கவும்.'
+                                : 'Microphone permission denied. Please allow microphone access in your browser settings.');
+                        } else if (event.error !== 'no-speech') {
+                            showAlert(`Voice recognition error: ${event.error}`);
+                        }
+                    };
 
-    speechRecognition.onend = () => {
-        clearTimeout(voiceRecognitionTimeout);
-        voiceRecognitionTimeout = null;
-        isRecording = false;
-        voiceBtn.classList.remove('recording');
-        voiceStatusBanner.style.display = 'none';
-    };
-}
+                    speechRecognition.onend = () => {
+                        isRecording = false;
+                        voiceBtn.classList.remove('recording');
+                        voiceStatusBanner.style.display = 'none';
+                    };
+                }
 
-async function parseVoiceTranscript(text) {
-    const parser = window.LandGuardVoiceParser;
-    if (!parser) {
-        showAlert('Voice parser could not be loaded. Please type the search details.');
-        return;
-    }
-    if (!text || !text.trim()) {
-        showAlert(currentLanguage === 'ta' ? 'காலியான குரல் உள்ளீடு. மீண்டும் முயற்சிக்கவும்.' : 'Empty voice transcript. Please try again.');
-        return;
-    }
-    if (!cachedDistricts.length) {
-        showAlert(currentLanguage === 'ta' ? 'இடத் தரவு இன்னும் ஏற்றப்படுகிறது. சிறிது நேரத்தில் மீண்டும் முயற்சிக்கவும்.' : 'Location data is still loading. Please try voice search again in a moment.');
-        return;
-    }
+function parseVoiceTranscript(text) {
+                    const clean = text.toLowerCase();
+                    showAlert(`${currentLanguage === 'ta' ? 'கேட்கப்பட்டது' : 'Heard'}: "${text}"`);
 
-    voiceDraft = {
-        text,
-        parsed: parser.parseVoiceTranscript(text, { districts: cachedDistricts }),
-        selections: {},
-        candidates: {},
-        error: ''
-    };
-    hideAlert();
-    await resolveVoiceDraft();
-}
+                    // Try to match District from cachedDistricts
+                    const distSelect = document.getElementById('districtSelect');
+                    const matchedDist = cachedDistricts.find(d =>
+                        clean.includes(d.name.toLowerCase()) ||
+                        (d.name_ta && text.includes(d.name_ta))
+                    );
 
-function chooseVoiceCandidate(field, candidates) {
-    const chosenName = voiceDraft.selections[field];
-    const explicit = candidates.find(item => item.name === chosenName);
-    return explicit || (candidates.length === 1 ? candidates[0] : null);
-}
+                    if (matchedDist) {
+                        distSelect.value = matchedDist.name;
+                        distSelect.dispatchEvent(new Event('change'));
+                    }
 
-async function getVoiceJson(url) {
-    const response = await fetch(url);
-    if (!response.ok) throw new Error('Location lookup failed');
-    const data = await response.json();
-    if (data.status !== 'success') throw new Error(data.error || 'Location lookup failed');
-    return data;
-}
-
-async function resolveVoiceDraft() {
-    if (!voiceDraft || !window.LandGuardVoiceParser) return;
-    const parser = window.LandGuardVoiceParser;
-    const transcript = voiceDraft.parsed.normalizedTranscript;
-    try {
-        const districts = parser.findLocationMatches(transcript, cachedDistricts, voiceDraft.parsed.hints.district);
-        voiceDraft.candidates.district = districts;
-        const district = chooseVoiceCandidate('district', districts);
-        voiceDraft.resolved = { district, taluk: null, village: null, surveyNumber: voiceDraft.parsed.surveyNumber };
-        if (!district) return renderVoiceReview();
-
-        const talukData = await getVoiceJson(`/api/taluks?district=${encodeURIComponent(district.name)}`);
-        const taluks = parser.findLocationMatches(transcript, talukData.taluks, voiceDraft.parsed.hints.taluk);
-        voiceDraft.candidates.taluk = taluks;
-        const taluk = chooseVoiceCandidate('taluk', taluks);
-        voiceDraft.resolved.taluk = taluk;
-        if (!taluk) return renderVoiceReview();
-
-        const villageHint = voiceDraft.parsed.hints.village;
-        const villageData = await getVoiceJson(`/api/villages?district=${encodeURIComponent(district.name)}&taluk=${encodeURIComponent(taluk.name)}&q=${encodeURIComponent(villageHint)}&limit=200`);
-        // If no labelled phrase was available, the API returns the scoped catalogue;
-        // matching remains strict and is never inferred from a similar name.
-        const villages = parser.findLocationMatches(transcript, villageData.results, villageHint);
-        voiceDraft.candidates.village = villages;
-        voiceDraft.resolved.village = chooseVoiceCandidate('village', villages);
-        voiceDraft.error = '';
-    } catch (error) {
-        console.warn('Voice location lookup failed:', error);
-        voiceDraft.error = currentLanguage === 'ta'
-            ? 'குரல் இடப் பொருத்தங்களைச் சரிபார்க்க முடியவில்லை. விவரங்களைத் தட்டச்சு செய்து மீண்டும் முயற்சிக்கவும்.'
-            : 'We could not verify voice location matches. Please type the details and try again.';
-    }
-    renderVoiceReview();
-}
-
-function voiceFieldLabel(field) {
-    return ({ district: 'District', taluk: 'Taluk', village: 'Village', surveyNumber: 'Survey number' })[field] || field;
-}
-
-function renderVoiceReview() {
-    const panel = document.getElementById('voiceReview');
-    if (!panel || !voiceDraft) return;
-    const { resolved, candidates, parsed } = voiceDraft;
-    panel.replaceChildren();
-    panel.hidden = false;
-
-    const title = document.createElement('h3');
-    title.textContent = currentLanguage === 'ta' ? 'குரல் தேடலை உறுதிப்படுத்தவும்' : 'Confirm voice search details';
-    const intro = document.createElement('p');
-    intro.textContent = `${currentLanguage === 'ta' ? 'கேட்கப்பட்டது' : 'Heard'}: “${parsed.transcript}”`;
-    panel.append(title, intro);
-
-    if (voiceDraft.error) {
-        const error = document.createElement('p');
-        error.setAttribute('role', 'alert');
-        error.textContent = voiceDraft.error;
-        panel.appendChild(error);
-    }
-
-    const grid = document.createElement('div');
-    grid.className = 'voice-review-grid';
-    ['district', 'taluk', 'village', 'surveyNumber'].forEach(field => {
-        const cell = document.createElement('div');
-        const value = resolved && resolved[field];
-        cell.className = `voice-review-field${value ? '' : ' missing'}`;
-        const label = document.createElement('span');
-        label.textContent = voiceFieldLabel(field);
-        const strong = document.createElement('strong');
-        strong.textContent = field === 'surveyNumber' ? (value || 'Not recognized') : (value ? value.name : 'Not recognized');
-        cell.append(label, strong);
-        grid.appendChild(cell);
-    });
-    panel.appendChild(grid);
-
-    ['district', 'taluk', 'village'].forEach(field => {
-        const choices = candidates[field] || [];
-        if (resolved && resolved[field] || choices.length < 2) return;
-        const instruction = document.createElement('p');
-        instruction.textContent = `More than one ${voiceFieldLabel(field).toLowerCase()} matches your speech. Select one to continue:`;
-        const list = document.createElement('div');
-        list.className = 'voice-suggestions';
-        choices.forEach(choice => {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.className = 'voice-suggestion-btn';
-            button.dataset.voiceField = field;
-            button.dataset.voiceValue = choice.name;
-            button.textContent = choice.name;
-            list.appendChild(button);
-        });
-        panel.append(instruction, list);
-    });
-
-    const complete = resolved && resolved.district && resolved.taluk && resolved.village && resolved.surveyNumber && !voiceDraft.error;
-    const guidance = document.createElement('p');
-    guidance.textContent = complete
-        ? 'Review the verified matches, then explicitly confirm before LandGuard searches.'
-        : 'LandGuard did not guess missing or ambiguous details. Choose a suggestion or complete the form manually.';
-    const confirm = document.createElement('button');
-    confirm.type = 'button';
-    confirm.id = 'voiceConfirmBtn';
-    confirm.className = 'voice-confirm-btn';
-    confirm.disabled = !complete;
-    confirm.textContent = currentLanguage === 'ta' ? 'உறுதிசெய்து தேடவும்' : 'Confirm and search';
-    const dismiss = document.createElement('button');
-    dismiss.type = 'button';
-    dismiss.id = 'voiceDismissBtn';
-    dismiss.className = 'voice-dismiss-btn';
-    dismiss.textContent = currentLanguage === 'ta' ? 'மூடு' : 'Dismiss';
-    panel.append(guidance, confirm, dismiss);
-
-    panel.querySelectorAll('.voice-suggestion-btn').forEach(button => {
-        button.addEventListener('click', async () => {
-            const field = button.dataset.voiceField;
-            voiceDraft.selections[field] = button.dataset.voiceValue;
-            if (field === 'district') delete voiceDraft.selections.taluk;
-            if (field === 'district' || field === 'taluk') delete voiceDraft.selections.village;
-            await resolveVoiceDraft();
-        });
-    });
-    confirm.addEventListener('click', confirmVoiceSearch);
-    dismiss.addEventListener('click', () => { panel.hidden = true; });
-}
-
-function confirmVoiceSearch() {
-    if (!voiceDraft || !voiceDraft.resolved) return;
-    const { district, taluk, village, surveyNumber } = voiceDraft.resolved;
-    if (!district || !taluk || !village || !surveyNumber) return;
-    document.getElementById('districtSelect').value = district.name;
-    const talukSelect = document.getElementById('talukSelect');
-    if (!Array.from(talukSelect.options).some(option => option.value === taluk.name)) {
-        talukSelect.append(new Option(taluk.name, taluk.name));
-    }
-    talukSelect.value = taluk.name;
-    talukSelect.disabled = false;
-    const villageInput = document.getElementById('villageInput');
-    villageInput.disabled = false;
-    villageInput.value = village.name;
-    document.getElementById('surveyInput').value = surveyNumber;
-    updateClearButtons();
-    document.getElementById('voiceReview').hidden = true;
-    executeSearch({ district: district.name, taluk: taluk.name, village: village.name, surveyNumber });
-}
+                    // Try to extract survey number (e.g., "survey 142/1" or "சர்வே எண் 142")
+                    const surveyMatch = text.match(/(?:survey|survey no|சர்வே|சர்வே எண்|எண்)\s*[:.]?\s*([0-9]+(\/[0-9]+[A-Za-z0-9]*)?)/i);
+                    if (surveyMatch && surveyMatch[1]) {
+                        document.getElementById('surveyInput').value = surveyMatch[1].toUpperCase();
+                    }
+                }
 
 // ============================================
 // Context-Bound AI Legal Chatbot
 // ============================================
 function initChatBot() {
-    const chatToggleBtn = document.getElementById('chatToggleBtn');
-    const chatCloseBtn = document.getElementById('chatCloseBtn');
-    const chatExpandBtn = document.getElementById('chatExpandBtn');
-    const chatWindow = document.getElementById('chatWindow');
-    const chatForm = document.getElementById('chatInputArea');
-    const chatInput = document.getElementById('chatInput');
-    const chatBody = document.getElementById('chatBody');
+                    const chatToggleBtn = document.getElementById('chatToggleBtn');
+                    const chatCloseBtn = document.getElementById('chatCloseBtn');
+                    const chatExpandBtn = document.getElementById('chatExpandBtn');
+                    const chatWindow = document.getElementById('chatWindow');
+                    const chatForm = document.getElementById('chatInputArea');
+                    const chatInput = document.getElementById('chatInput');
+                    const chatBody = document.getElementById('chatBody');
 
-    if (!chatToggleBtn || !chatWindow) return;
+                    if (!chatToggleBtn || !chatWindow) return;
 
-    chatToggleBtn.addEventListener('click', () => {
-        chatWindow.classList.toggle('active');
-        const isOpen = chatWindow.classList.contains('active');
-        chatToggleBtn.querySelector('.chat-icon-open').style.display = isOpen ? 'none' : '';
-        chatToggleBtn.querySelector('.chat-icon-close').style.display = isOpen ? '' : 'none';
-        if (isOpen && !chatInput.disabled) chatInput.focus();
-    });
+                    chatToggleBtn.addEventListener('click', () => {
+                        chatWindow.classList.toggle('active');
+                        const isOpen = chatWindow.classList.contains('active');
+                        chatToggleBtn.querySelector('.chat-icon-open').style.display = isOpen ? 'none' : '';
+                        chatToggleBtn.querySelector('.chat-icon-close').style.display = isOpen ? '' : 'none';
+                        if (isOpen && !chatInput.disabled) chatInput.focus();
+                    });
 
-    chatCloseBtn.addEventListener('click', () => {
-        chatWindow.classList.remove('active');
-        chatToggleBtn.querySelector('.chat-icon-open').style.display = '';
-        chatToggleBtn.querySelector('.chat-icon-close').style.display = 'none';
-    });
+                    chatCloseBtn.addEventListener('click', () => {
+                        chatWindow.classList.remove('active');
+                        chatToggleBtn.querySelector('.chat-icon-open').style.display = '';
+                        chatToggleBtn.querySelector('.chat-icon-close').style.display = 'none';
+                    });
 
-    if (chatExpandBtn) {
-        chatExpandBtn.addEventListener('click', () => {
-            chatWindow.classList.toggle('expanded');
-            const isExpanded = chatWindow.classList.contains('expanded');
-            const expandIcon = chatExpandBtn.querySelector('.expand-icon');
-            const collapseIcon = chatExpandBtn.querySelector('.collapse-icon');
-            if (expandIcon) expandIcon.style.display = isExpanded ? 'none' : '';
-            if (collapseIcon) collapseIcon.style.display = isExpanded ? '' : 'none';
-            chatExpandBtn.setAttribute('title', isExpanded ? 'Collapse Window' : 'Expand Window');
-        });
-    }
+                    if (chatExpandBtn) {
+                        chatExpandBtn.addEventListener('click', () => {
+                            chatWindow.classList.toggle('expanded');
+                            const isExpanded = chatWindow.classList.contains('expanded');
+                            const expandIcon = chatExpandBtn.querySelector('.expand-icon');
+                            const collapseIcon = chatExpandBtn.querySelector('.collapse-icon');
+                            if (expandIcon) expandIcon.style.display = isExpanded ? 'none' : '';
+                            if (collapseIcon) collapseIcon.style.display = isExpanded ? '' : 'none';
+                            chatExpandBtn.setAttribute('title', isExpanded ? 'Collapse Window' : 'Expand Window');
+                        });
+                    }
 
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && chatWindow.classList.contains('active')) {
-            chatWindow.classList.remove('active');
-            chatToggleBtn.querySelector('.chat-icon-open').style.display = '';
-            chatToggleBtn.querySelector('.chat-icon-close').style.display = 'none';
-        }
-    });
+                    document.addEventListener('keydown', (e) => {
+                        if (e.key === 'Escape' && chatWindow.classList.contains('active')) {
+                            chatWindow.classList.remove('active');
+                            chatToggleBtn.querySelector('.chat-icon-open').style.display = '';
+                            chatToggleBtn.querySelector('.chat-icon-close').style.display = 'none';
+                        }
+                    });
 
-    chatForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const query = chatInput.value.trim();
-        if (!query) return;
+                    chatForm.addEventListener('submit', async (e) => {
+                        e.preventDefault();
+                        const query = chatInput.value.trim();
+                        if (!query) return;
 
-        appendChatMessage(query, 'user');
-        chatInput.value = '';
+                        appendChatMessage(query, 'user');
+                        chatInput.value = '';
 
-        const typingEl = appendTypingIndicator();
-        try {
-            const res = await fetch('/api/ai/chat', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    query: query,
-                    record: activeRecord,
-                    language: currentLanguage
-                })
-            });
-            const data = await res.json();
-            typingEl.remove();
-            if (data.status === 'success' && data.response) {
-                appendChatMessage(data.response, 'bot');
-            } else {
-                appendChatMessage(data.error || 'Failed to analyze query.', 'bot');
-            }
-        } catch (err) {
-            typingEl.remove();
-            appendChatMessage('Could not connect to AI service.', 'bot');
-        }
-    });
+                        const typingEl = appendTypingIndicator();
+                        try {
+                            const res = await fetch('/api/ai/chat', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    query: query,
+                                    record: activeRecord,
+                                    language: currentLanguage
+                                })
+                            });
+                            const data = await res.json();
+                            typingEl.remove();
+                            if (data.status === 'success' && data.response) {
+                                appendChatMessage(data.response, 'bot');
+                            } else {
+                                appendChatMessage(data.error || 'Failed to analyze query.', 'bot');
+                            }
+                        } catch (err) {
+                            typingEl.remove();
+                            appendChatMessage('Could not connect to AI service.', 'bot');
+                        }
+                    });
 
-    // Suggestion chips
-    document.querySelectorAll('.chat-chip').forEach(chip => {
-        chip.addEventListener('click', () => {
-            const q = chip.getAttribute('data-query');
-            if (q) {
-                chatInput.value = q;
-                chatForm.dispatchEvent(new Event('submit'));
-            }
-        });
-    });
-}
+                    // Suggestion chips
+                    document.querySelectorAll('.chat-chip').forEach(chip => {
+                        chip.addEventListener('click', () => {
+                            const q = chip.getAttribute('data-query');
+                            if (q) {
+                                chatInput.value = q;
+                                chatForm.dispatchEvent(new Event('submit'));
+                            }
+                        });
+                    });
+                }
 
 function updateChatbotState(record) {
-    const chatInput = document.getElementById('chatInput');
-    const chatSendBtn = document.getElementById('chatSendBtn');
-    const chatSuggestions = document.getElementById('chatSuggestions');
+                    const chatInput = document.getElementById('chatInput');
+                    const chatSendBtn = document.getElementById('chatSendBtn');
+                    const chatSuggestions = document.getElementById('chatSuggestions');
 
-    if (chatInput && chatSendBtn) {
-        chatInput.disabled = false;
-        chatSendBtn.disabled = false;
-        chatInput.placeholder = currentLanguage === 'ta'
-            ? 'இந்த அறிக்கை பற்றி கேள்வி கேட்கவும்...'
-            : 'Ask a question about this report...';
-    }
-    if (chatSuggestions) chatSuggestions.style.display = 'flex';
-}
+                    if (chatInput && chatSendBtn) {
+                        chatInput.disabled = false;
+                        chatSendBtn.disabled = false;
+                        chatInput.placeholder = currentLanguage === 'ta'
+                            ? 'இந்த அறிக்கை பற்றி கேள்வி கேட்கவும்...'
+                            : 'Ask a question about this report...';
+                    }
+                    if (chatSuggestions) chatSuggestions.style.display = 'flex';
+                }
 
 function appendChatMessage(text, sender) {
-    const chatBody = document.getElementById('chatBody');
-    const msg = document.createElement('div');
-    msg.classList.add('chat-msg', sender === 'user' ? 'user-msg' : 'bot-msg');
-    const bubble = document.createElement('div');
-    bubble.classList.add('msg-bubble');
+                    const chatBody = document.getElementById('chatBody');
+                    const msg = document.createElement('div');
+                    msg.classList.add('chat-msg', sender === 'user' ? 'user-msg' : 'bot-msg');
+                    const bubble = document.createElement('div');
+                    bubble.classList.add('msg-bubble');
+                    bubble.style.whiteSpace = 'pre-line';
+                    bubble.textContent = text;
 
-    if (sender === 'bot') {
-        bubble.innerHTML = formatMarkdown(text);
+                    if (sender === 'bot') {
+                        bubble.innerHTML = formatMarkdown(text);
 
-        const copyBtn = document.createElement('button');
-        copyBtn.type = 'button';
-        copyBtn.className = 'msg-copy-btn';
-        copyBtn.setAttribute('title', 'Copy response');
-        copyBtn.innerHTML = `
+                        const copyBtn = document.createElement('button');
+                        copyBtn.type = 'button';
+                        copyBtn.className = 'msg-copy-btn';
+                        copyBtn.setAttribute('title', 'Copy response');
+                        copyBtn.innerHTML = `
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12">
                 <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
                 <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
             </svg>
             <span>Copy</span>
         `;
-        copyBtn.addEventListener('click', () => {
-            copyToClipboard(text, 'Response copied to clipboard');
-        });
-        bubble.appendChild(copyBtn);
-    } else {
-        bubble.textContent = text;
-    }
+                        copyBtn.addEventListener('click', () => {
+                            copyToClipboard(text, 'Response copied to clipboard');
+                        });
+                        bubble.appendChild(copyBtn);
+                    } else {
+                        bubble.textContent = text;
+                    }
 
-    msg.appendChild(bubble);
-    chatBody.appendChild(msg);
-    chatBody.scrollTop = chatBody.scrollHeight;
-}
+                    msg.appendChild(bubble);
+                    chatBody.appendChild(msg);
+                    chatBody.scrollTop = chatBody.scrollHeight;
+                }
 
 function appendTypingIndicator() {
-    const chatBody = document.getElementById('chatBody');
-    const msg = document.createElement('div');
-    msg.classList.add('chat-msg', 'bot-msg');
-    msg.innerHTML = `
+                    const chatBody = document.getElementById('chatBody');
+                    const msg = document.createElement('div');
+                    msg.classList.add('chat-msg', 'bot-msg');
+                    msg.innerHTML = `<div class="msg-bubble" style="font-style: italic; color: var(--text-muted);">${currentLanguage === 'ta' ? 'ஆய்வு செய்யப்படுகிறது...' : 'Analyzing verified record...'}</div>`;
+                    msg.innerHTML = `
         <div class="msg-bubble" style="display: flex; align-items: center; gap: 6px;">
             <span class="typing-dot" style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: typingDot 1.4s infinite;"></span>
             <span class="typing-dot" style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: typingDot 1.4s 0.2s infinite;"></span>
@@ -1619,298 +1480,298 @@ function appendTypingIndicator() {
             <span style="font-size: 0.8rem; color: var(--text-muted); margin-left: 6px;">${currentLanguage === 'ta' ? 'ஆய்வு செய்யப்படுகிறது...' : 'Analyzing verified record...'}</span>
         </div>
     `;
-    chatBody.appendChild(msg);
-    chatBody.scrollTop = chatBody.scrollHeight;
-    return msg;
-}
+                    chatBody.appendChild(msg);
+                    chatBody.scrollTop = chatBody.scrollHeight;
+                    return msg;
+                }
 
 // ============================================
 // Enhanced UI/UX Helper Implementations
 // ============================================
 
 function initClearButtons() {
-    const villageInput = document.getElementById('villageInput');
-    const villageClearBtn = document.getElementById('villageClearBtn');
-    const surveyInput = document.getElementById('surveyInput');
-    const surveyClearBtn = document.getElementById('surveyClearBtn');
-    const villageSuggestions = document.getElementById('villageSuggestions');
-    const surveySuggestions = document.getElementById('surveySuggestions');
+                    const villageInput = document.getElementById('villageInput');
+                    const villageClearBtn = document.getElementById('villageClearBtn');
+                    const surveyInput = document.getElementById('surveyInput');
+                    const surveyClearBtn = document.getElementById('surveyClearBtn');
+                    const villageSuggestions = document.getElementById('villageSuggestions');
+                    const surveySuggestions = document.getElementById('surveySuggestions');
 
-    if (villageClearBtn && villageInput) {
-        villageClearBtn.addEventListener('click', () => {
-            villageInput.value = '';
-            if (villageSuggestions) villageSuggestions.classList.remove('active');
-            updateClearButtons();
-            villageInput.focus();
-        });
-    }
+                    if (villageClearBtn && villageInput) {
+                        villageClearBtn.addEventListener('click', () => {
+                            villageInput.value = '';
+                            if (villageSuggestions) villageSuggestions.classList.remove('active');
+                            updateClearButtons();
+                            villageInput.focus();
+                        });
+                    }
 
-    if (surveyClearBtn && surveyInput) {
-        surveyClearBtn.addEventListener('click', () => {
-            surveyInput.value = '';
-            if (surveySuggestions) surveySuggestions.classList.remove('active');
-            updateClearButtons();
-            surveyInput.focus();
-        });
-    }
-}
+                    if (surveyClearBtn && surveyInput) {
+                        surveyClearBtn.addEventListener('click', () => {
+                            surveyInput.value = '';
+                            if (surveySuggestions) surveySuggestions.classList.remove('active');
+                            updateClearButtons();
+                            surveyInput.focus();
+                        });
+                    }
+                }
 
 function updateClearButtons() {
-    const villageInput = document.getElementById('villageInput');
-    const villageClearBtn = document.getElementById('villageClearBtn');
-    const surveyInput = document.getElementById('surveyInput');
-    const surveyClearBtn = document.getElementById('surveyClearBtn');
+                    const villageInput = document.getElementById('villageInput');
+                    const villageClearBtn = document.getElementById('villageClearBtn');
+                    const surveyInput = document.getElementById('surveyInput');
+                    const surveyClearBtn = document.getElementById('surveyClearBtn');
 
-    if (villageClearBtn && villageInput) {
-        villageClearBtn.style.display = villageInput.value ? 'flex' : 'none';
-    }
-    if (surveyClearBtn && surveyInput) {
-        surveyClearBtn.style.display = surveyInput.value ? 'flex' : 'none';
-    }
-}
+                    if (villageClearBtn && villageInput) {
+                        villageClearBtn.style.display = villageInput.value ? 'flex' : 'none';
+                    }
+                    if (surveyClearBtn && surveyInput) {
+                        surveyClearBtn.style.display = surveyInput.value ? 'flex' : 'none';
+                    }
+                }
 
 function initMobileMenu() {
-    const menuToggle = document.getElementById('mobileMenuToggle');
-    const navDrawer = document.getElementById('mobileNavDrawer');
-    if (!menuToggle || !navDrawer) return;
+                    const menuToggle = document.getElementById('mobileMenuToggle');
+                    const navDrawer = document.getElementById('mobileNavDrawer');
+                    if (!menuToggle || !navDrawer) return;
 
-    menuToggle.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const isOpen = navDrawer.classList.toggle('active');
-        menuToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-    });
+                    menuToggle.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const isOpen = navDrawer.classList.toggle('active');
+                        menuToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                    });
 
-    document.querySelectorAll('.mobile-nav-link').forEach(link => {
-        link.addEventListener('click', () => {
-            navDrawer.classList.remove('active');
-            menuToggle.setAttribute('aria-expanded', 'false');
-        });
-    });
+                    document.querySelectorAll('.mobile-nav-link').forEach(link => {
+                        link.addEventListener('click', () => {
+                            navDrawer.classList.remove('active');
+                            menuToggle.setAttribute('aria-expanded', 'false');
+                        });
+                    });
 
-    document.addEventListener('click', (e) => {
-        if (!e.target.closest('#mobileNavDrawer') && !e.target.closest('#mobileMenuToggle')) {
-            navDrawer.classList.remove('active');
-            menuToggle.setAttribute('aria-expanded', 'false');
-        }
-    });
-}
+                    document.addEventListener('click', (e) => {
+                        if (!e.target.closest('#mobileNavDrawer') && !e.target.closest('#mobileMenuToggle')) {
+                            navDrawer.classList.remove('active');
+                            menuToggle.setAttribute('aria-expanded', 'false');
+                        }
+                    });
+                }
 
 function initActionsBar() {
-    const pdfBtn = document.getElementById('pdfBtn');
-    const shareBtn = document.getElementById('shareBtn');
-    const copyAiBtn = document.getElementById('copyAiAnalysisBtn');
-    const formulaToggle = document.getElementById('riskFormulaToggle');
-    const formulaBox = document.getElementById('riskFormulaDetails');
+                    const pdfBtn = document.getElementById('pdfBtn');
+                    const shareBtn = document.getElementById('shareBtn');
+                    const copyAiBtn = document.getElementById('copyAiAnalysisBtn');
+                    const formulaToggle = document.getElementById('riskFormulaToggle');
+                    const formulaBox = document.getElementById('riskFormulaDetails');
 
-    if (pdfBtn) {
-        pdfBtn.addEventListener('click', () => {
-            window.print();
-        });
-    }
+                    if (pdfBtn) {
+                        pdfBtn.addEventListener('click', () => {
+                            window.print();
+                        });
+                    }
 
-    if (shareBtn) {
-        shareBtn.addEventListener('click', () => {
-            if (!activeRecord) return;
-            const loc = activeRecord.location || {};
-            const risk = activeRecord.risk || {};
-            const owner = activeRecord.parcel && activeRecord.parcel.owner ? activeRecord.parcel.owner : {};
-            const courtCount = (activeRecord.courtCases || []).length;
-            const encCount = (activeRecord.encumbrances || []).length;
+                    if (shareBtn) {
+                        shareBtn.addEventListener('click', () => {
+                            if (!activeRecord) return;
+                            const loc = activeRecord.location || {};
+                            const risk = activeRecord.risk || {};
+                            const owner = activeRecord.parcel && activeRecord.parcel.owner ? activeRecord.parcel.owner : {};
+                            const courtCount = (activeRecord.courtCases || []).length;
+                            const encCount = (activeRecord.encumbrances || []).length;
 
-            const abstractText = [
-                `LANDGUARD STATUTORY DUE DILIGENCE ABSTRACT`,
-                `-------------------------------------------`,
-                `Location: Survey No. ${loc.surveyNumber}, ${loc.village}, ${loc.taluk}, ${loc.district}`,
-                `Titleholder: ${owner.name || 'N/A'} (Reg: ${owner.registration_date || 'N/A'})`,
-                `Litigation Risk: ${risk.level ? risk.level.toUpperCase() : 'N/A'} (${risk.score || 0}/100)`,
-                `Active Court Proceedings: ${courtCount} recorded`,
-                `Registered Encumbrances: ${encCount} recorded`,
-                `Classification: ${activeRecord.is_demo ? 'DEMO RECORD' : 'VERIFIED STATUTORY AUDIT'}`,
-                `Date: ${new Date().toLocaleDateString('en-IN')}`,
-                `-------------------------------------------`,
-                `Generated via LandGuard Tamil Nadu Land Due Diligence Platform`
-            ].join('\n');
+                            const abstractText = [
+                                `LANDGUARD STATUTORY DUE DILIGENCE ABSTRACT`,
+                                `-------------------------------------------`,
+                                `Location: Survey No. ${loc.surveyNumber}, ${loc.village}, ${loc.taluk}, ${loc.district}`,
+                                `Titleholder: ${owner.name || 'N/A'} (Reg: ${owner.registration_date || 'N/A'})`,
+                                `Litigation Risk: ${risk.level ? risk.level.toUpperCase() : 'N/A'} (${risk.score || 0}/100)`,
+                                `Active Court Proceedings: ${courtCount} recorded`,
+                                `Registered Encumbrances: ${encCount} recorded`,
+                                `Classification: ${activeRecord.is_demo ? 'DEMO RECORD' : 'VERIFIED STATUTORY AUDIT'}`,
+                                `Date: ${new Date().toLocaleDateString('en-IN')}`,
+                                `-------------------------------------------`,
+                                `Generated via LandGuard Tamil Nadu Land Due Diligence Platform`
+                            ].join('\n');
 
-            copyToClipboard(abstractText, t('toast_copied'));
-        });
-    }
+                            copyToClipboard(abstractText, t('toast_copied'));
+                        });
+                    }
 
-    if (copyAiBtn) {
-        copyAiBtn.addEventListener('click', () => {
-            const textToCopy = latestAiAnalysisText || (document.getElementById('aiAnalystDetails') ? document.getElementById('aiAnalystDetails').innerText : '');
-            if (textToCopy) {
-                copyToClipboard(textToCopy, t('toast_copied'));
-            }
-        });
-    }
+                    if (copyAiBtn) {
+                        copyAiBtn.addEventListener('click', () => {
+                            const textToCopy = latestAiAnalysisText || (document.getElementById('aiAnalystDetails') ? document.getElementById('aiAnalystDetails').innerText : '');
+                            if (textToCopy) {
+                                copyToClipboard(textToCopy, t('toast_copied'));
+                            }
+                        });
+                    }
 
-    if (formulaToggle && formulaBox) {
-        formulaToggle.addEventListener('click', () => {
-            const isVisible = formulaBox.style.display !== 'none';
-            formulaBox.style.display = isVisible ? 'none' : 'block';
-            formulaToggle.setAttribute('aria-expanded', isVisible ? 'false' : 'true');
-        });
-    }
-}
+                    if (formulaToggle && formulaBox) {
+                        formulaToggle.addEventListener('click', () => {
+                            const isVisible = formulaBox.style.display !== 'none';
+                            formulaBox.style.display = isVisible ? 'none' : 'block';
+                            formulaToggle.setAttribute('aria-expanded', isVisible ? 'false' : 'true');
+                        });
+                    }
+                }
 
 function initFilterTabs() {
-    const courtFilterTabs = document.getElementById('courtFilterTabs');
-    const encFilterTabs = document.getElementById('encFilterTabs');
-    const btnStreet = document.getElementById('btnStreetLayer');
-    const btnSatellite = document.getElementById('btnSatelliteLayer');
+                    const courtFilterTabs = document.getElementById('courtFilterTabs');
+                    const encFilterTabs = document.getElementById('encFilterTabs');
+                    const btnStreet = document.getElementById('btnStreetLayer');
+                    const btnSatellite = document.getElementById('btnSatelliteLayer');
 
-    if (courtFilterTabs) {
-        courtFilterTabs.querySelectorAll('.tab-chip').forEach(chip => {
-            chip.addEventListener('click', () => {
-                courtFilterTabs.querySelectorAll('.tab-chip').forEach(c => c.classList.remove('active'));
-                chip.classList.add('active');
-                currentCourtFilter = chip.getAttribute('data-filter') || 'all';
-                if (activeRecord) renderCourtCases(activeRecord.courtCases);
-            });
-        });
-    }
+                    if (courtFilterTabs) {
+                        courtFilterTabs.querySelectorAll('.tab-chip').forEach(chip => {
+                            chip.addEventListener('click', () => {
+                                courtFilterTabs.querySelectorAll('.tab-chip').forEach(c => c.classList.remove('active'));
+                                chip.classList.add('active');
+                                currentCourtFilter = chip.getAttribute('data-filter') || 'all';
+                                if (activeRecord) renderCourtCases(activeRecord.courtCases);
+                            });
+                        });
+                    }
 
-    if (encFilterTabs) {
-        encFilterTabs.querySelectorAll('.tab-chip').forEach(chip => {
-            chip.addEventListener('click', () => {
-                encFilterTabs.querySelectorAll('.tab-chip').forEach(c => c.classList.remove('active'));
-                chip.classList.add('active');
-                currentEncFilter = chip.getAttribute('data-filter') || 'all';
-                if (activeRecord) renderEncumbrances(activeRecord.encumbrances);
-            });
-        });
-    }
+                    if (encFilterTabs) {
+                        encFilterTabs.querySelectorAll('.tab-chip').forEach(chip => {
+                            chip.addEventListener('click', () => {
+                                encFilterTabs.querySelectorAll('.tab-chip').forEach(c => c.classList.remove('active'));
+                                chip.classList.add('active');
+                                currentEncFilter = chip.getAttribute('data-filter') || 'all';
+                                if (activeRecord) renderEncumbrances(activeRecord.encumbrances);
+                            });
+                        });
+                    }
 
-    if (btnStreet) {
-        btnStreet.addEventListener('click', () => {
-            setMapTileLayer('street');
-        });
-    }
+                    if (btnStreet) {
+                        btnStreet.addEventListener('click', () => {
+                            setMapTileLayer('street');
+                        });
+                    }
 
-    if (btnSatellite) {
-        btnSatellite.addEventListener('click', () => {
-            setMapTileLayer('satellite');
-        });
-    }
-}
+                    if (btnSatellite) {
+                        btnSatellite.addEventListener('click', () => {
+                            setMapTileLayer('satellite');
+                        });
+                    }
+                }
 
 function showToast(message, type = 'info') {
-    const container = document.getElementById('toastContainer');
-    if (!container) return;
+                    const container = document.getElementById('toastContainer');
+                    if (!container) return;
 
-    const toast = document.createElement('div');
-    toast.className = `toast ${type}`;
-    toast.textContent = message;
-    container.appendChild(toast);
+                    const toast = document.createElement('div');
+                    toast.className = `toast ${type}`;
+                    toast.textContent = message;
+                    container.appendChild(toast);
 
-    void toast.offsetWidth;
-    toast.classList.add('show');
+                    void toast.offsetWidth;
+                    toast.classList.add('show');
 
-    setTimeout(() => {
-        toast.classList.remove('show');
-        setTimeout(() => toast.remove(), 250);
-    }, 3200);
-}
+                    setTimeout(() => {
+                        toast.classList.remove('show');
+                        setTimeout(() => toast.remove(), 250);
+                    }, 3200);
+                }
 
 function copyToClipboard(text, successMsg) {
-    if (!text) return;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => {
-            showToast(successMsg || t('toast_copied'), 'success');
-        }).catch(() => {
-            fallbackCopy(text, successMsg);
-        });
-    } else {
-        fallbackCopy(text, successMsg);
-    }
-}
+                    if (!text) return;
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(text).then(() => {
+                            showToast(successMsg || t('toast_copied'), 'success');
+                        }).catch(() => {
+                            fallbackCopy(text, successMsg);
+                        });
+                    } else {
+                        fallbackCopy(text, successMsg);
+                    }
+                }
 
 function fallbackCopy(text, successMsg) {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    try {
-        document.execCommand('copy');
-        showToast(successMsg || t('toast_copied'), 'success');
-    } catch (err) {
-        showToast('Unable to copy to clipboard', 'info');
-    }
-    document.body.removeChild(ta);
-}
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    try {
+                        document.execCommand('copy');
+                        showToast(successMsg || t('toast_copied'), 'success');
+                    } catch (err) {
+                        showToast('Unable to copy to clipboard', 'info');
+                    }
+                    document.body.removeChild(ta);
+                }
 
 function formatMarkdown(rawText) {
-    if (!rawText) return '';
-    const safe = escapeHtml(rawText);
+                    if (!rawText) return '';
+                    const safe = escapeHtml(rawText);
 
-    const lines = safe.split(/\r?\n/);
-    let html = '';
-    let inList = false;
+                    const lines = safe.split(/\r?\n/);
+                    let html = '';
+                    let inList = false;
 
-    lines.forEach(line => {
-        const trimmed = line.trim();
-        if (!trimmed) {
-            if (inList) {
-                html += '</ul>';
-                inList = false;
-            }
-            return;
-        }
+                    lines.forEach(line => {
+                        const trimmed = line.trim();
+                        if (!trimmed) {
+                            if (inList) {
+                                html += '</ul>';
+                                inList = false;
+                            }
+                            return;
+                        }
 
-        if (/^###\s+(.+)$/.test(trimmed)) {
-            if (inList) { html += '</ul>'; inList = false; }
-            const headerText = trimmed.replace(/^###\s+/, '');
-            html += `<h5 style="margin: 8px 0 4px 0; font-size: 0.95rem; font-weight: 600; color: var(--text-primary);">${formatInline(headerText)}</h5>`;
-            return;
-        }
+                        if (/^###\s+(.+)$/.test(trimmed)) {
+                            if (inList) { html += '</ul>'; inList = false; }
+                            const headerText = trimmed.replace(/^###\s+/, '');
+                            html += `<h5 style="margin: 8px 0 4px 0; font-size: 0.95rem; font-weight: 600; color: var(--text-primary);">${formatInline(headerText)}</h5>`;
+                            return;
+                        }
 
-        if (/^[*-]\s+(.+)$/.test(trimmed)) {
-            if (!inList) {
-                html += '<ul style="margin: 4px 0 8px 18px; padding: 0;">';
-                inList = true;
-            }
-            const itemText = trimmed.replace(/^[*-]\s+/, '');
-            html += `<li style="margin-bottom: 4px;">${formatInline(itemText)}</li>`;
-            return;
-        }
+                        if (/^[*-]\s+(.+)$/.test(trimmed)) {
+                            if (!inList) {
+                                html += '<ul style="margin: 4px 0 8px 18px; padding: 0;">';
+                                inList = true;
+                            }
+                            const itemText = trimmed.replace(/^[*-]\s+/, '');
+                            html += `<li style="margin-bottom: 4px;">${formatInline(itemText)}</li>`;
+                            return;
+                        }
 
-        if (/^\d+\.\s+(.+)$/.test(trimmed)) {
-            if (inList) { html += '</ul>'; inList = false; }
-            const itemText = trimmed.replace(/^\d+\.\s+/, '');
-            html += `<div style="margin-bottom: 4px;"><span class="mono" style="font-weight: 600; margin-right: 4px;">&bull;</span>${formatInline(itemText)}</div>`;
-            return;
-        }
+                        if (/^\d+\.\s+(.+)$/.test(trimmed)) {
+                            if (inList) { html += '</ul>'; inList = false; }
+                            const itemText = trimmed.replace(/^\d+\.\s+/, '');
+                            html += `<div style="margin-bottom: 4px;"><span class="mono" style="font-weight: 600; margin-right: 4px;">&bull;</span>${formatInline(itemText)}</div>`;
+                            return;
+                        }
 
-        if (inList) {
-            html += '</ul>';
-            inList = false;
-        }
+                        if (inList) {
+                            html += '</ul>';
+                            inList = false;
+                        }
 
-        html += `<p style="margin: 0 0 6px 0;">${formatInline(trimmed)}</p>`;
-    });
+                        html += `<p style="margin: 0 0 6px 0;">${formatInline(trimmed)}</p>`;
+                    });
 
-    if (inList) {
-        html += '</ul>';
-    }
+                    if (inList) {
+                        html += '</ul>';
+                    }
 
-    return html;
-}
+                    return html;
+                }
 
 function formatInline(str) {
-    return str
-        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-        .replace(/\*(.+?)\*/g, '<em>$1</em>')
-        .replace(/`([^`]+)`/g, '<code style="font-family: var(--font-mono); font-size: 11px; padding: 1px 4px; background: var(--ground); border: 1px solid var(--border); border-radius: 3px;">$1</code>');
-}
+                    return str
+                        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                        .replace(/\*(.+?)\*/g, '<em>$1</em>')
+                        .replace(/`([^`]+)`/g, '<code style="font-family: var(--font-mono); font-size: 11px; padding: 1px 4px; background: var(--ground); border: 1px solid var(--border); border-radius: 3px;">$1</code>');
+                }
 
 function escapeHtml(text) {
-    if (typeof text !== 'string') return text;
-    return text
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-}
+                    if (typeof text !== 'string') return text;
+                    return text
+                        .replace(/&/g, '&amp;')
+                        .replace(/</g, '&lt;')
+                        .replace(/>/g, '&gt;')
+                        .replace(/"/g, '&quot;')
+                        .replace(/'/g, '&#39;');
+                }
