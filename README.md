@@ -188,9 +188,7 @@ Court_case/
    npm start
    ```
    Access the application at [http://127.0.0.1:8765](http://127.0.0.1:8765).
-
 ---
-
 ## Development Commands
 
 | Command | Description |
