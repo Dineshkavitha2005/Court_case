@@ -76,7 +76,6 @@ const TRANSLATIONS = {
         feat_3_title: "போலி தரவு இல்லை என்ற உத்தரவாதம்",
         feat_3_desc: "நாங்கள் ஒருபோதும் கற்பனையான வழக்குகள் அல்லது உரிமையாளர்களை உருவாக்க மாட்டோம்.",
         about_title: "LandGuard பற்றி",
-        about_desc_1: "தமிழ்நாடு நில வாங்குபவர்கள், வழக்கறிஞர்கள், மற்றும் நிதி நிறுவனங்களுக்கு நம்பகமான முதற்கட்ட ஆய்வு தகவல்களை வழங்குவதற்காக LandGuard உருவாக்கப்பட்டுள்ளது."
         about_desc_1: "தமிழ்நாடு நில வாங்குபவர்கள், வழக்கறிஞர்கள், மற்றும் நிதி நிறுவனங்களுக்கு நம்பகமான முதற்கட்ட ஆய்வு தகவல்களை வழங்குவதற்காக LandGuard உருவாக்கப்பட்டுள்ளது.",
         toast_copied: "அறிக்கை சுருக்கம் நகலெடுக்கப்பட்டது",
         toast_cnr_copied: "CNR எண் நகலெடுக்கப்பட்டது",
@@ -139,7 +138,6 @@ const TRANSLATIONS = {
         feat_3_title: "Zero Fabrication Guarantee",
         feat_3_desc: "We never invent court cases, owners, or risk values. When unindexed, we return an honest 'No verified record found' status.",
         about_title: "About LandGuard",
-        about_desc_1: "LandGuard is developed for Tamil Nadu property buyers, advocates, and lending institutions seeking verifiable preliminary due diligence."
         about_desc_1: "LandGuard is developed for Tamil Nadu property buyers, advocates, and lending institutions seeking verifiable preliminary due diligence.",
         toast_copied: "Report abstract copied to clipboard",
         toast_cnr_copied: "CNR number copied to clipboard",
@@ -167,6 +165,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initClearButtons();
     initActionsBar();
     initFilterTabs();
+    initMapControls();
 });
 
 // ============================================
@@ -405,7 +404,9 @@ async function initLocationHierarchy() {
                 if (!e.target.closest('#surveyInput') && !e.target.closest('#surveySuggestions') && !e.target.closest('#surveyClearBtn')) {
                     surveySuggestions.classList.remove('active');
                 }
-            });
+            }
+        }
+    });
 }
 
 function handleKeyboardSuggestions(inputEl, dropdownEl, onSelect) {
@@ -951,7 +952,8 @@ function renderCourtCases(cases) {
                 if (cnr) copyToClipboard(cnr, t('toast_cnr_copied'));
             });
         });
-    }
+    });
+}
 
 function renderEncumbrances(encList) {
             const container = document.getElementById('encDetails');
@@ -1022,7 +1024,8 @@ function renderEncumbrances(encList) {
                         if (doc) copyToClipboard(doc, t('toast_doc_copied'));
                     });
                 });
-            }
+            });
+}
 
 function setMapTileLayer(type) {
                     if (!mapInstance) return;
@@ -1051,6 +1054,32 @@ function setMapTileLayer(type) {
                     }
                 }
 
+// Extract official cadastral geometry ONLY when it comes from verified data.
+// Never synthesizes geometry — returns null when no official geometry exists.
+function extractOfficialCadastralGeometry(record) {
+                    const candidates = [
+                        record && record.location && record.location.cadastralGeometry,
+                        record && record.parcel && record.parcel.cadastralGeometry,
+                        record && record.cadastralGeometry
+                    ];
+                    for (const geom of candidates) {
+                        if (!geom) continue;
+                        try {
+                            const parsed = typeof geom === 'string' ? JSON.parse(geom) : geom;
+                            if (parsed && parsed.type &&
+                                (parsed.type === 'Point' || parsed.type === 'Polygon' ||
+                                 parsed.type === 'MultiPolygon' || parsed.type === 'Feature' ||
+                                 parsed.type === 'FeatureCollection') &&
+                                parsed.coordinates !== undefined) {
+                                return parsed;
+                            }
+                        } catch (_) {
+                            // Invalid geometry payload — ignore. Never fabricate boundaries.
+                        }
+                    }
+                    return null;
+                }
+
 function renderApproximateMap(record) {
                     const mapContainer = document.getElementById('gisMap');
                     if (!mapContainer || typeof L === 'undefined') return;
@@ -1062,40 +1091,71 @@ function renderApproximateMap(record) {
                     }
                     mapContainer.innerHTML = '';
 
-                    const coords = record.location.coordinates || { latitude: 11.0168, longitude: 76.9558 };
-                    const lat = coords.latitude;
-                    const lng = coords.longitude;
+                    const coords = record.location && record.location.coordinates ? record.location.coordinates : null;
+                    const lat = coords && Number.isFinite(Number(coords.latitude)) ? Number(coords.latitude) : null;
+                    const lng = coords && Number.isFinite(Number(coords.longitude)) ? Number(coords.longitude) : null;
+
+                    // Never render a map without a verified coordinate.
+                    // No random fallback coordinates are used under any circumstance.
+                    if (lat === null || lng === null) {
+                        mapContainer.insertAdjacentHTML('afterbegin',
+                            `<div class="map-unavailable" role="alert" aria-live="polite">Verified map coordinates are not available for this record.</div>`);
+                        return;
+                    }
+
+                    const villageName = record.location ? record.location.village : 'Village';
+                    const surveyNo = record.location ? record.location.surveyNumber : 'N/A';
+                    const riskColor = record.risk && record.risk.color ? record.risk.color : '#6b7280';
+                    const legendText = document.getElementById('legendText');
 
                     try {
                         mapInstance = L.map('gisMap', {
                             center: [lat, lng],
                             zoom: 13,
-                            scrollWheelZoom: false
+                            scrollWheelZoom: false,
+                            zoomControl: true,
+                            attributionControl: true
                         });
 
-                        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-                            maxZoom: 18
-                        }).addTo(mapInstance);
                         setMapTileLayer(currentMapLayerType || 'street');
 
-                        const circle = L.circle([lat, lng], {
-                            color: record.risk.color,
-                            fillColor: record.risk.color,
-                            fillOpacity: 0.25,
-                            radius: 800
-                        }).addTo(mapInstance);
-
-                        circle.bindPopup(`
-            <div style="font-family: var(--font-body); font-size: 0.85rem; padding: 4px;">
-                <strong>${record.location.village}</strong> (Approximate Centroid)<br>
-                <span>Survey Plot: ${record.location.surveyNumber}</span><br>
-                <span>Risk Level: <strong>${record.risk.level}</strong></span>
-                <strong>${escapeHtml(record.location.village)}</strong> (Approximate Centroid)<br>
-                <span>Survey Plot: ${escapeHtml(record.location.surveyNumber)}</span><br>
-                <span>Risk Level: <strong>${escapeHtml(record.risk.level)}</strong></span>
-            </div>
-        `);
+                        // Requirement 4: display official cadastral geometry when it exists in verified data.
+                        const cadastralGeometry = extractOfficialCadastralGeometry(record);
+                        if (cadastralGeometry) {
+                            const officialLayer = L.geoJSON(cadastralGeometry, {
+                                style: { color: '#0b5ed7', weight: 3, opacity: 0.85, fillOpacity: 0.1, dashArray: '6, 5' },
+                                onEachFeature: (feature, layer) => {
+                                    layer.bindPopup(`
+                                        <div style="font-family: var(--font-body); font-size: 0.85rem; padding: 4px;">
+                                            <strong>Official Cadastral Boundary</strong><br>
+                                            <span>${escapeHtml(villageName)} — Survey ${escapeHtml(surveyNo)}</span><br>
+                                            <span>Source: verified cadastral record</span>
+                                        </div>
+                                    `);
+                                }
+                            }).addTo(mapInstance);
+                            mapInstance.fitBounds(officialLayer.getBounds(), { padding: [40, 40] });
+                            if (legendText) legendText.textContent = 'Official Cadastral Boundary';
+                        } else {
+                            // Requirement 5: no official geometry — display only the verified
+                            // approximate village location. The circle is an accuracy indicator
+                            // around the verified centroid, NOT a parcel boundary.
+                            L.circle([lat, lng], {
+                                color: riskColor,
+                                fillColor: riskColor,
+                                fillOpacity: 0.15,
+                                radius: 800
+                            }).addTo(mapInstance);
+                            L.marker([lat, lng]).addTo(mapInstance).bindPopup(`
+                                <div style="font-family: var(--font-body); font-size: 0.85rem; padding: 4px;">
+                                    <strong>${escapeHtml(villageName)} — Approximate Location</strong><br>
+                                    <span>Survey: ${escapeHtml(surveyNo)}</span><br>
+                                    <span>Accuracy indicator — not a certified parcel boundary</span>
+                                </div>
+                            `);
+                            mapInstance.setView([lat, lng], 13);
+                            if (legendText) legendText.textContent = 'Verified Approximate Village Centroid';
+                        }
 
                         setTimeout(() => {
                             if (mapInstance) mapInstance.invalidateSize();
@@ -1103,6 +1163,19 @@ function renderApproximateMap(record) {
 
                     } catch (e) {
                         console.warn('Leaflet map render warning:', e.message);
+                    }
+                }
+
+function initMapControls() {
+                    const btnReset = document.getElementById('btnResetMapLocation');
+                    if (btnReset) {
+                        btnReset.addEventListener('click', () => {
+                            if (!mapInstance) return;
+                            const coords = activeRecord && activeRecord.location ? activeRecord.location.coordinates : null;
+                            if (coords && Number.isFinite(Number(coords.latitude)) && Number.isFinite(Number(coords.longitude))) {
+                                mapInstance.setView([Number(coords.latitude), Number(coords.longitude)], 13);
+                            }
+                        });
                     }
                 }
 

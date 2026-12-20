@@ -1926,6 +1926,54 @@ a {
         text-underline-offset: 2px;
     }
 
+    /* Reset Location control */
+    .map-reset-btn {
+        background: none;
+        border: none;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 500;
+        padding: 3px 8px;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: background-color 0.12s ease, color 0.12s ease;
+        margin-left: 6px;
+    }
+
+    .map-reset-btn:hover {
+        background-color: var(--surface);
+        color: var(--text);
+    }
+
+    .map-reset-btn:focus-visible {
+        outline: 2px solid var(--chart-3);
+        outline-offset: 2px;
+    }
+
+    /* Approximate-location disclaimer banner under the map */
+    .map-approximate-disclaimer {
+        font-size: var(--fs-small);
+        color: var(--faint);
+        line-height: 1.45;
+        margin-top: 8px;
+        padding: 6px 10px;
+        border-radius: var(--radius-control);
+        border: 1px solid var(--rule);
+        background-color: var(--ground);
+    }
+
+    .map-approximate-disclaimer strong {
+        color: var(--chart-3);
+    }
+
+    /* Rendered when no verified coordinate exists (defensive — never random) */
+    .map-unavailable {
+        padding: 10px;
+        font-size: var(--fs-small);
+        color: var(--muted);
+        text-align: center;
+    }
+
     /* Court Case & Encumbrance Items */
     .card-filter-tabs {
         display: inline-flex;

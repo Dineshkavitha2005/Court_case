@@ -582,21 +582,32 @@
                                         <line x1="15" y1="6" x2="15" y2="21" />
                                     </svg>
                                 </div>
-                                <h3 data-i18n="card_map">Approximate Village Location</h3>
+                                <h3 id="mapHeading" data-i18n="card_map">Approximate Village Location</h3>
                                 <div class="map-controls">
                                     <button type="button" class="map-layer-btn active" id="btnStreetLayer"
                                         title="OpenStreetMap Street View">Street</button>
                                     <button type="button" class="map-layer-btn" id="btnSatelliteLayer"
                                         title="Esri World Imagery Satellite View">Satellite</button>
+                                    <button type="button" class="map-reset-btn" id="btnResetMapLocation"
+                                        title="Reset map to verified approximate location"
+                                        aria-label="Reset map to verified approximate location">Reset Location</button>
                                 </div>
                             </div>
                             <div class="card-body" style="padding: 0; min-height: 250px; position: relative;">
                                 <div id="gisMap"
+                                    role="region"
+                                    aria-label="Approximate village location map"
+                                    aria-labelledby="mapHeading"
                                     style="width: 100%; height: 260px; border-radius: var(--radius-sm); border: 1px solid var(--border-glass); background: #070913; position: relative; overflow: hidden;">
                                 </div>
                                 <div class="map-overlay-legend">
                                     <span class="legend-dot" id="legendDot"></span>
-                                    <span id="legendText">General Village Centroid</span>
+                                    <span id="legendText">Verified Approximate Village Centroid</span>
+                                </div>
+                                <div class="map-approximate-disclaimer" role="note" aria-live="polite">
+                                    <strong>Approximate location — not a certified cadastral boundary.</strong>
+                                    The marker shows the verified approximate village location only. Official parcel
+                                    boundaries require a certified Field Measurement Book (FMB) sketch.
                                 </div>
                             </div>
                             <div class="map-cadastral-note">

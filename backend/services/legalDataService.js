@@ -135,18 +135,24 @@ function searchLandParcel({ district, taluk, village, surveyNumber, mode, checkL
     const database = getDb();
     const cleanSurvey = surveyNumber.trim().toUpperCase();
 
-    // Coordinate fallback lookup
+    // Coordinate resolution — verified administrative centroids ONLY. Never random.
+    const TN_CENTER = { latitude: 11.1271, longitude: 78.6569 };
     let coordinates = {
-        latitude: 11.1271, // Tamil Nadu center approx
-        longitude: 78.6569,
+        latitude: TN_CENTER.latitude,
+        longitude: TN_CENTER.longitude,
+        source: 'tn_center_fallback',
         is_approximate: true
     };
 
     if (district && district.trim()) {
         const distRow = database.prepare(`SELECT latitude, longitude FROM districts WHERE LOWER(name) = LOWER(?) LIMIT 1`).get(district.trim());
-        if (distRow && distRow.latitude) {
-            coordinates.latitude = distRow.latitude;
-            coordinates.longitude = distRow.longitude;
+        if (distRow && distRow.latitude != null && distRow.longitude != null) {
+            coordinates = {
+                latitude: distRow.latitude,
+                longitude: distRow.longitude,
+                source: 'district_centroid',
+                is_approximate: true
+            };
         }
     }
 
@@ -189,6 +195,7 @@ function searchLandParcel({ district, taluk, village, surveyNumber, mode, checkL
     let sql = `
         SELECT p.*,
                v.id as village_id, v.name as village_name, v.name_ta as village_name_ta,
+               v.latitude as vill_lat, v.longitude as vill_lng,
                t.name as taluk_name, t.name_ta as taluk_name_ta,
                d.name as district_name, d.name_ta as district_name_ta,
                d.latitude as dist_lat, d.longitude as dist_lng
@@ -220,9 +227,24 @@ function searchLandParcel({ district, taluk, village, surveyNumber, mode, checkL
 
     const parcelRow = database.prepare(sql).get(...params);
 
-    if (parcelRow && parcelRow.dist_lat && parcelRow.dist_lng) {
-        coordinates.latitude = parcelRow.dist_lat;
-        coordinates.longitude = parcelRow.dist_lng;
+    if (parcelRow) {
+        // Verified village centroid takes precedence when present in the registry.
+        if (parcelRow.vill_lat != null && parcelRow.vill_lng != null) {
+            coordinates = {
+                latitude: parcelRow.vill_lat,
+                longitude: parcelRow.vill_lng,
+                source: 'village_centroid',
+                is_approximate: true
+            };
+        } else if (parcelRow.dist_lat != null && parcelRow.dist_lng != null) {
+            coordinates = {
+                latitude: parcelRow.dist_lat,
+                longitude: parcelRow.dist_lng,
+                source: 'district_centroid',
+                is_approximate: true
+            };
+        }
+        // Otherwise coordinates remain the verified district centroid / TN center fallback above.
     }
 
     // CASE 1: No record found in index

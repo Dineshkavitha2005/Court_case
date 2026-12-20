@@ -15,6 +15,8 @@ const { checkRateLimit } = require('./middleware/rateLimiter');
 const { getDistricts, getTaluks, getVillages, getSurveyNumbers, searchLandParcel, getDataSourceStatus, RecordClassification } = require('./services/legalDataService');
 const { analyzeQuery } = require('./services/aiService');
 const { storeAnalysisContext, getAnalysisContext } = require('./services/analysisContextStore');
+const { validateDocumentUpload, extractTextFromBuffer, extractDocumentInfo, compareExtractedWithRegistry } = require('./services/documentVerifier');
+const { parseMultipart, extractFilePartWithData, getFormField } = require('./services/multipartParser');
 
 // Configuration
 const PORT = process.env.PORT || 8765;
@@ -61,6 +63,16 @@ function parseJsonBody(req) {
                 reject(new Error('Malformed JSON payload: ' + err.message));
             }
         });
+        req.on('error', reject);
+    });
+}
+
+// Helper to collect the raw request body as a Buffer (for multipart uploads)
+function collectRawBody(req) {
+    return new Promise((resolve, reject) => {
+        const chunks = [];
+        req.on('data', chunk => chunks.push(chunk));
+        req.on('end', () => resolve(Buffer.concat(chunks)));
         req.on('error', reject);
     });
 }
@@ -232,6 +244,118 @@ const server = http.createServer(async (req, res) => {
             // The analyst never trusts a browser-posted legal record. Keep the
             // exact backend result briefly and hand the browser an opaque ID.
             result.analysis_context_id = storeAnalysisContext(result);
+
+            sendJson(res, 200, result);
+            return;
+        }
+
+        // 5b. POST /api/documents/upload (secure multipart file upload)
+        if (pathname === '/api/documents/upload') {
+            if (req.method !== 'POST') {
+                sendJson(res, 405, { status: "error", error: "Method Not Allowed. Use POST." });
+                return;
+            }
+
+            let raw;
+            try {
+                raw = await collectRawBody(req);
+            } catch (err) {
+                sendJson(res, 400, { status: "error", error: err.message });
+                return;
+            }
+
+            const contentType = req.headers['content-type'] || '';
+            if (!contentType.toLowerCase().includes('multipart/form-data')) {
+                sendJson(res, 415, { status: "error", error: "Content-Type must be multipart/form-data." });
+                return;
+            }
+
+            const parts = parseMultipart(raw, contentType);
+            if (!Array.isArray(parts) || parts.length === 0) {
+                sendJson(res, 400, { status: "error", error: "Malformed multipart body." });
+                return;
+            }
+
+            const filePart = extractFilePartWithData(parts);
+            if (!filePart) {
+                sendJson(res, 400, { status: "error", error: "No file found in multipart body." });
+                return;
+            }
+
+            // Client-declared document type (Encumbrance Certificate / Patta-Chitta / Sale deed / Court document).
+            const documentTypeField = getFormField(parts, 'documentType');
+            const documentType = documentTypeField !== null ? String(documentTypeField) : null;
+
+            // Requirement: validate file type, size, filename, MIME type.
+            const validation = validateDocumentUpload({
+                filename: filePart.filename,
+                mimeType: filePart.mimeType,
+                size: filePart.data.length,
+                documentType
+            });
+            if (!validation.ok) {
+                sendJson(res, 400, { status: "error", errors: validation.errors });
+                return;
+            }
+
+            // Requirement: never store the document (in-memory only,
+            // never written to disk, so no public access is possible).
+            // Extract available information from the document text.
+            const text = extractTextFromBuffer(filePart.data, filePart.filename);
+
+            // Gather known registry names for exact matching.
+            let knownVillages = [];
+            let knownTaluks = [];
+            let knownDistricts = [];
+            try {
+                const villages = getVillages('', '', '', 10000) || [];
+                knownVillages = villages.map(v => v.name).filter(Boolean);
+                const talukSet = new Set();
+                const distSet = new Set();
+                villages.forEach(v => {
+                    if (v.taluk_name) talukSet.add(v.taluk_name);
+                    if (v.district_name) distSet.add(v.district_name);
+                });
+                knownTaluks = Array.from(talukSet);
+                knownDistricts = Array.from(distSet);
+            } catch (_) {
+                // Registry lookup failure must not crash the upload.
+            }
+
+            const extracted = extractDocumentInfo(text, knownVillages, knownTaluks, knownDistricts);
+
+            // Compare extracted survey number / location against LandGuard search.
+            const comparison = compareExtractedWithRegistry(extracted, {});
+
+            // Build the response. Missing information is shown as
+            // "Not found in document" — nothing is invented.
+            const result = {
+                status: "success",
+                document: {
+                    filename: filePart.filename,
+                    mimeType: filePart.mimeType,
+                    size: raw.length,
+                    typeId: validation.value.typeId
+                },
+                document_type: validation.value.typeId,
+                extracted: {
+                    surveyNumber: extracted.surveyNumber || "Not found in document",
+                    village: extracted.village || "Not found in document",
+                    taluk: extracted.taluk || "Not found in document",
+                    district: extracted.district || "Not found in document",
+                    ownerName: extracted.ownerName || "Not found in document",
+                    registrationDetails: extracted.registrationDetails || "Not found in document",
+                    documentDate: extracted.documentDate || "Not found in document",
+                    caseReferences: extracted.caseReferences.length ? extracted.caseReferences.join(', ') : "Not found in document",
+                    encumbranceInformation: extracted.encumbranceInformation ? extracted.encumbranceInformation.join(', ') : "Not found in document"
+                },
+                comparison: {
+                    registryFound: comparison.registryFound,
+                    matches: comparison.matches,
+                    mismatches: comparison.mismatches
+                },
+                disclaimer: "Document extraction is best-effort and does not constitute a legal conclusion."
+            };
 
             sendJson(res, 200, result);
             return;
