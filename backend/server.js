@@ -17,6 +17,10 @@ const { analyzeQuery } = require('./services/aiService');
 const { storeAnalysisContext, getAnalysisContext } = require('./services/analysisContextStore');
 const { validateDocumentUpload, extractTextFromBuffer, extractDocumentInfo, compareExtractedWithRegistry } = require('./services/documentVerifier');
 const { parseMultipart, extractFilePartWithData, getFormField } = require('./services/multipartParser');
+const { getOrCreateUserId } = require('./middleware/userIdentity');
+const { recordSearch, listHistory, countHistory, deleteEntry, clearHistory, parseLimit } = require('./services/searchHistoryService');
+const { validateSubscription, createSubscription, listSubscriptions, deactivateSubscription, listAlerts, runLitigationCheck } = require('./services/litigationAlertService');
+const { maybeStartSchedulerFromEnv } = require('./services/litigationScheduler');
 
 // Configuration
 const PORT = process.env.PORT || 8765;
@@ -245,6 +249,25 @@ const server = http.createServer(async (req, res) => {
             // exact backend result briefly and hand the browser an opaque ID.
             result.analysis_context_id = storeAnalysisContext(result);
 
+            // Record this completed search in the caller's own history.
+            // Status/risk come from the computed result above — never from
+            // client-supplied fields — and only the four search parameters
+            // are stored (no sensitive legal information).
+            try {
+                const historyUserId = getOrCreateUserId(req, res);
+                result.history_id = recordSearch(historyUserId, {
+                    district: district.trim(),
+                    taluk: taluk.trim(),
+                    village: village.trim(),
+                    surveyNumber: cleanSurvey,
+                    resultStatus: result.status,
+                    riskScore: result.risk && Number.isFinite(result.risk.score) ? result.risk.score : null
+                });
+            } catch (historyErr) {
+                console.warn('Search history record skipped:', historyErr.message);
+                result.history_id = null;
+            }
+
             sendJson(res, 200, result);
             return;
         }
@@ -431,6 +454,151 @@ const server = http.createServer(async (req, res) => {
             return;
         }
 
+        // 10. Search History (scoped to the caller's anonymous cookie identity)
+        // Every query is filtered by the server-issued user ID; client-sent
+        // user identifiers are ignored, so one user cannot read or delete
+        // another user's history.
+        const historyItemMatch = /^\/api\/history\/([^/]+)$/.exec(pathname);
+        if (historyItemMatch) {
+            if (req.method !== 'DELETE') {
+                sendJson(res, 405, { status: "error", error: "Method Not Allowed. Use DELETE." });
+                return;
+            }
+            const rawId = historyItemMatch[1];
+            if (!/^\d+$/.test(rawId) || Number(rawId) < 1) {
+                sendJson(res, 400, { status: "error", field: "id", error: "History id must be a positive integer." });
+                return;
+            }
+            const historyUserId = getOrCreateUserId(req, res);
+            const removed = deleteEntry(historyUserId, Number(rawId));
+            if (!removed) {
+                // Absent and not-owned are indistinguishable (no existence leak).
+                sendJson(res, 404, { status: "error", error: "Search history entry not found." });
+                return;
+            }
+            sendJson(res, 200, { status: "success", deleted: true, id: Number(rawId) });
+            return;
+        }
+
+        if (pathname === '/api/history') {
+            if (req.method === 'GET') {
+                const limitResult = parseLimit(parsedUrl.searchParams.get('limit'));
+                if (!limitResult.ok) {
+                    sendJson(res, 400, { status: "error", field: "limit", error: limitResult.error });
+                    return;
+                }
+                const historyUserId = getOrCreateUserId(req, res);
+                const results = listHistory(historyUserId, limitResult.value);
+                sendJson(res, 200, {
+                    status: "success",
+                    total: results.length,
+                    count: countHistory(historyUserId),
+                    results: results
+                });
+                return;
+            }
+            if (req.method === 'DELETE') {
+                const historyUserId = getOrCreateUserId(req, res);
+                const removedCount = clearHistory(historyUserId);
+                sendJson(res, 200, { status: "success", deleted: true, count: removedCount });
+                return;
+            }
+            sendJson(res, 405, { status: "error", error: "Method Not Allowed. Use GET or DELETE." });
+            return;
+        }
+
+        // 11. Litigation Alerts (optional monitoring, per-user scoped)
+        // Subscriptions monitor a District → Taluk → Village → Survey
+        // Number scope. Alerts are generated only for NEW verified
+        // records from authorized sources (see litigationAlertService).
+        if (pathname === '/api/alerts/subscriptions' && req.method === 'POST') {
+            let payload;
+            try {
+                payload = await parseJsonBody(req);
+            } catch (err) {
+                sendJson(res, 400, { status: "error", error: err.message });
+                return;
+            }
+            // Accept either contactEmail or email from clients.
+            if (payload && payload.contactEmail === undefined && payload.email !== undefined) {
+                payload.contactEmail = payload.email;
+            }
+            // Validate first so bad input never creates partial state.
+            const validation = validateSubscription(payload || {});
+            if (!validation.ok) {
+                sendJson(res, 400, { status: "error", field: validation.field, error: validation.error });
+                return;
+            }
+            const alertsUserId = getOrCreateUserId(req, res);
+            const created = await createSubscription(alertsUserId, validation.value);
+            if (!created.ok) {
+                if (created.conflict) {
+                    sendJson(res, 409, { status: "error", field: created.field, error: created.error, existingId: created.existingId });
+                    return;
+                }
+                sendJson(res, 400, { status: "error", field: created.field, error: created.error });
+                return;
+            }
+            sendJson(res, 201, { status: "success", subscription: created.value });
+            return;
+        }
+
+        if (pathname === '/api/alerts/subscriptions' && req.method === 'GET') {
+            const alertsUserId = getOrCreateUserId(req, res);
+            const includeInactive = parsedUrl.searchParams.get('includeInactive') === '1';
+            const results = listSubscriptions(alertsUserId, { activeOnly: !includeInactive });
+            sendJson(res, 200, { status: "success", total: results.length, results });
+            return;
+        }
+
+        const subscriptionMatch = /^\/api\/alerts\/subscriptions\/([^/]+)$/.exec(pathname);
+        if (subscriptionMatch) {
+            if (req.method !== 'DELETE') {
+                sendJson(res, 405, { status: "error", error: "Method Not Allowed. Use DELETE." });
+                return;
+            }
+            const rawId = subscriptionMatch[1];
+            if (!/^\d+$/.test(rawId) || Number(rawId) < 1) {
+                sendJson(res, 400, { status: "error", field: "id", error: "Subscription id must be a positive integer." });
+                return;
+            }
+            const alertsUserId = getOrCreateUserId(req, res);
+            const removed = deactivateSubscription(alertsUserId, Number(rawId));
+            if (!removed) {
+                sendJson(res, 404, { status: "error", error: "Subscription not found." });
+                return;
+            }
+            sendJson(res, 200, { status: "success", unsubscribed: true, id: Number(rawId) });
+            return;
+        }
+
+        if (pathname === '/api/alerts' && req.method === 'GET') {
+            const limitResult = parseLimit(parsedUrl.searchParams.get('limit'));
+            if (!limitResult.ok) {
+                sendJson(res, 400, { status: "error", field: "limit", error: limitResult.error });
+                return;
+            }
+            const alertsUserId = getOrCreateUserId(req, res);
+            const results = listAlerts(alertsUserId, limitResult.value);
+            sendJson(res, 200, { status: "success", total: results.length, results });
+            return;
+        }
+
+        if (pathname === '/api/alerts/run-check' && req.method === 'POST') {
+            // Manual trigger restricted to the caller's own subscriptions.
+            // Drain any small body so keep-alive stays healthy.
+            try { await collectRawBody(req); } catch (_) { }
+            const alertsUserId = getOrCreateUserId(req, res);
+            const summary = await runLitigationCheck({ userId: alertsUserId });
+            sendJson(res, 200, { status: "success", summary });
+            return;
+        }
+
+        if (pathname === '/api/alerts/subscriptions' || pathname === '/api/alerts' || pathname === '/api/alerts/run-check') {
+            sendJson(res, 405, { status: "error", error: "Method Not Allowed." });
+            return;
+        }
+
         // Reject other API routes with 404
         if (pathname.startsWith('/api/')) {
             sendJson(res, 404, { status: "error", error: "API endpoint not found." });
@@ -515,6 +683,8 @@ process.on('unhandledRejection', (reason) => {
 
 // Start listening
 if (require.main === module) {
+    // Optional litigation monitoring scheduler (off unless enabled).
+    maybeStartSchedulerFromEnv();
     server.listen(PORT, HOST, () => {
         console.log(`====================================================`);
         console.log(` LandGuard Server Running at http://${HOST}:${PORT}`);

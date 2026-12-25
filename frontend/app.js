@@ -13,7 +13,7 @@ let currentCourtFilter = 'all';
 let currentEncFilter = 'all';
 let latestAiAnalysisText = '';
 let currentLanguage = localStorage.getItem('landguard-language') || 'en';
-let currentTheme = localStorage.getItem('landguard-theme') || 'dark';
+let currentTheme = localStorage.getItem('landguard-theme') || 'light';
 let speechRecognition = null;
 let isRecording = false;
 
@@ -79,7 +79,33 @@ const TRANSLATIONS = {
         about_desc_1: "தமிழ்நாடு நில வாங்குபவர்கள், வழக்கறிஞர்கள், மற்றும் நிதி நிறுவனங்களுக்கு நம்பகமான முதற்கட்ட ஆய்வு தகவல்களை வழங்குவதற்காக LandGuard உருவாக்கப்பட்டுள்ளது.",
         toast_copied: "அறிக்கை சுருக்கம் நகலெடுக்கப்பட்டது",
         toast_cnr_copied: "CNR எண் நகலெடுக்கப்பட்டது",
-        toast_doc_copied: "ஆவண எண் நகலெடுக்கப்பட்டது"
+        toast_doc_copied: "ஆவண எண் நகலெடுக்கப்பட்டது",
+        history_recent: "சமீபத்திய தேடல்கள்",
+        history_clear_all: "அனைத்து வரலாற்றையும் அழி",
+        history_view_report: "அறிக்கையைக் காண்க",
+        history_delete: "நீக்கு",
+        history_empty: "இன்னும் தேடல்கள் இல்லை. உங்கள் சமீபத்திய தேடல்கள் இங்கே தோன்றும்.",
+        history_risk: "அபாயம்",
+        history_cleared: "தேடல் வரலாறு அழிக்கப்பட்டது.",
+        history_deleted: "தேடல் நீக்கப்பட்டது.",
+        history_confirm_clear: "உங்கள் தேடல் வரலாறு அனைத்தும் நீக்கப்படுமா? இதை மீட்டெடுக்க முடியாது.",
+        history_status_demo: "மாதிரி பதிவு",
+        history_status_verified: "சரிபார்க்கப்பட்ட பதிவு",
+        history_status_no_record: "பதிவு இல்லை",
+        history_status_unavailable: "மூலம் கிடைக்கவில்லை",
+        alerts_title: "வழக்கு எச்சரிக்கைகள்",
+        alerts_check_now: "இப்போது சரிபார்க்கவும்",
+        alerts_note: "விருப்ப கண்காணிப்பு: மேலே தேர்ந்தெடுக்கப்பட்ட மாவட்டம் / தாலுகா / கிராமம் / சர்வே எண்ணுக்கு குழுசேரவும். புதிய சரிபார்க்கப்பட்ட பதிவு தோன்றும்போது மட்டுமே எச்சரிக்கை அனுப்புவோம்.",
+        alerts_subscribe: "இந்த தேடலுக்கு குழுசேரவும்",
+        alerts_email_placeholder: "எச்சரிக்கைகளுக்கான மின்னஞ்சல் (விருப்பம்)",
+        alerts_none_subs: "செயலில் உள்ள குழுக்கள் இன்னும் இல்லை.",
+        alerts_your_alerts: "உங்கள் எச்சரிக்கைகள்",
+        alerts_no_alerts: "இன்னும் எச்சரிக்கைகள் இல்லை. புதிய சரிபார்க்கப்பட்ட பதிவுகள் இங்கே தோன்றும்.",
+        alerts_unsubscribe: "குழுவிலிருந்து நீக்கு",
+        alerts_active: "செயலில்",
+        alerts_subscribed: "குழு சேர்க்கப்பட்டது.",
+        alerts_unsubscribed: "குழு நீக்கப்பட்டது.",
+        alerts_checked: "சரிபார்ப்பு முடிந்தது."
     },
     en: {
         nav_home: "Home",
@@ -141,7 +167,33 @@ const TRANSLATIONS = {
         about_desc_1: "LandGuard is developed for Tamil Nadu property buyers, advocates, and lending institutions seeking verifiable preliminary due diligence.",
         toast_copied: "Report abstract copied to clipboard",
         toast_cnr_copied: "CNR number copied to clipboard",
-        toast_doc_copied: "Document number copied to clipboard"
+        toast_doc_copied: "Document number copied to clipboard",
+        history_recent: "Recent Searches",
+        history_clear_all: "Clear All History",
+        history_view_report: "View Report",
+        history_delete: "Delete",
+        history_empty: "No searches yet. Your recent searches will appear here.",
+        history_risk: "Risk",
+        history_cleared: "Search history cleared.",
+        history_deleted: "Search removed.",
+        history_confirm_clear: "Delete all of your search history? This cannot be undone.",
+        history_status_demo: "Demo record",
+        history_status_verified: "Verified record",
+        history_status_no_record: "No record",
+        history_status_unavailable: "Source unavailable",
+        alerts_title: "Litigation Alerts",
+        alerts_check_now: "Check Now",
+        alerts_note: "Optional monitoring: subscribe to the District / Taluk / Village / Survey Number currently selected above. We alert only when a new verified record appears.",
+        alerts_subscribe: "Subscribe to This Search",
+        alerts_email_placeholder: "Email for alerts (optional)",
+        alerts_none_subs: "No active subscriptions yet.",
+        alerts_your_alerts: "Your Alerts",
+        alerts_no_alerts: "No alerts yet. New verified records will appear here.",
+        alerts_unsubscribe: "Unsubscribe",
+        alerts_active: "Active",
+        alerts_subscribed: "Subscribed. We will alert you if a new verified record appears.",
+        alerts_unsubscribed: "Unsubscribed.",
+        alerts_checked: "Check complete."
     }
 };
 
@@ -166,6 +218,15 @@ document.addEventListener('DOMContentLoaded', () => {
     initActionsBar();
     initFilterTabs();
     initMapControls();
+    initSearchHistory();
+    initLitigationAlerts();
+    const voiceConfirmBtn = document.getElementById('voiceConfirmBtn');
+    if (voiceConfirmBtn) voiceConfirmBtn.addEventListener('click', applyVoiceReviewAndSearch);
+    const voiceCancelReviewBtn = document.getElementById('voiceCancelReviewBtn');
+    if (voiceCancelReviewBtn) voiceCancelReviewBtn.addEventListener('click', () => {
+        const r = document.getElementById('voiceReview');
+        if (r) r.style.display = 'none';
+    });
 });
 
 // ============================================
@@ -230,6 +291,11 @@ function applyLanguage(lang) {
     const surveyInput = document.getElementById('surveyInput');
     if (surveyInput) {
         surveyInput.placeholder = lang === 'ta' ? 'உதா. 142/1, 88/2A...' : 'e.g., 142/1, 88/2A...';
+    }
+
+    const alertEmailInput = document.getElementById('alertEmailInput');
+    if (alertEmailInput) {
+        alertEmailInput.placeholder = t('alerts_email_placeholder');
     }
 }
 
@@ -358,7 +424,11 @@ async function initLocationHierarchy() {
                         });
                         villageSuggestions.appendChild(item);
                     });
-                    villageSuggestions.classList.add('active');
+                    // Only show while village field is focused (debounce may
+                    // resolve after the user has moved to the survey field).
+                    if (document.activeElement === villageInput) {
+                        villageSuggestions.classList.add('active');
+                    }
                 } else {
                     villageSuggestions.classList.remove('active');
                 }
@@ -380,13 +450,26 @@ async function initLocationHierarchy() {
 
     // Survey Suggestions on focus and input
     surveyInput.addEventListener('focus', () => {
+        // Close the village dropdown so it never covers the survey field or submit row.
+        villageSuggestions.classList.remove('active');
         const v = villageInput.value.trim();
         if (v) loadSurveySuggestions(v);
     });
 
     surveyInput.addEventListener('input', () => {
         surveyInput.classList.remove('is-invalid');
+        villageSuggestions.classList.remove('active');
         updateClearButtons();
+    });
+
+    // Close each dropdown shortly after its field loses focus (clicks on
+    // items still land within the delay), so no dropdown can cover the
+    // Voice / Check Litigation Risk buttons below the form grid.
+    villageInput.addEventListener('blur', () => {
+        setTimeout(() => villageSuggestions.classList.remove('active'), 150);
+    });
+    surveyInput.addEventListener('blur', () => {
+        setTimeout(() => surveySuggestions.classList.remove('active'), 150);
     });
 
     // Keyboard navigation in survey autocomplete
@@ -480,7 +563,13 @@ async function loadSurveySuggestions(villageName) {
                 });
                 surveySuggestions.appendChild(item);
             });
-            surveySuggestions.classList.add('active');
+            // Only show while the survey field is focused, so the dropdown
+            // never lingers over the submit button after the user moves on.
+            if (document.activeElement === surveyInput) {
+                surveySuggestions.classList.add('active');
+            } else {
+                surveySuggestions.classList.remove('active');
+            }
         } else {
             surveySuggestions.classList.remove('active');
         }
@@ -502,6 +591,11 @@ function initFormValidationAndSubmit() {
     form.addEventListener('submit', (e) => {
         e.preventDefault();
         hideAlert();
+        // Close any open autocomplete dropdowns before validating/submitting.
+        ['villageSuggestions', 'surveySuggestions'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('active');
+        });
 
         const district = distSelect.value;
         const taluk = talukSelect.value;
@@ -584,7 +678,245 @@ function resetSearch() {
     document.querySelector('.search-section').style.display = '';
     document.querySelector('.features-section').style.display = '';
     document.querySelector('.about-section').style.display = '';
+    loadSearchHistory().catch(() => { });
     window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ============================================
+// Recent Searches (per-browser history via secure cookie)
+// ============================================
+let historyEntriesById = new Map();
+
+function historyStatusLabel(status) {
+    const key = {
+        demo_record: 'history_status_demo',
+        verified_record: 'history_status_verified',
+        no_record: 'history_status_no_record',
+        source_unavailable: 'history_status_unavailable'
+    }[status];
+    return key ? t(key) : (status || '');
+}
+
+function historyStatusClass(status) {
+    return {
+        demo_record: 'history-status demo',
+        verified_record: 'history-status verified',
+        no_record: 'history-status no-record',
+        source_unavailable: 'history-status unavailable'
+    }[status] || 'history-status';
+}
+
+async function loadSearchHistory() {
+    const listEl = document.getElementById('historyList');
+    const emptyEl = document.getElementById('historyEmpty');
+    const clearBtn = document.getElementById('clearHistoryBtn');
+    if (!listEl || !emptyEl) return;
+
+    const res = await fetch('/api/history?limit=20', { credentials: 'same-origin' });
+    const data = await res.json();
+    const entries = (data && data.status === 'success' && Array.isArray(data.results)) ? data.results : [];
+
+    historyEntriesById = new Map(entries.map(e => [e.id, e]));
+    if (clearBtn) clearBtn.disabled = entries.length === 0;
+
+    if (!entries.length) {
+        listEl.innerHTML = '';
+        emptyEl.style.display = '';
+        return;
+    }
+    emptyEl.style.display = 'none';
+
+    listEl.innerHTML = entries.map(e => {
+        const when = e.createdAt ? new Date(e.createdAt).toLocaleString('en-IN') : '';
+        const risk = (e.riskScore === null || e.riskScore === undefined)
+            ? ''
+            : `<span class="history-risk">${escapeHtml(t('history_risk'))}: <strong>${escapeHtml(String(e.riskScore))}</strong></span>`;
+        return `
+        <li class="history-item" data-history-id="${escapeHtml(String(e.id))}">
+            <div class="history-item-main">
+                <span class="history-location">${escapeHtml(e.district)} &rarr; ${escapeHtml(e.taluk)} &rarr; ${escapeHtml(e.village)} &bull; <strong>${escapeHtml(e.surveyNumber)}</strong></span>
+                <span class="history-meta">
+                    <span class="${historyStatusClass(e.resultStatus)}">${escapeHtml(historyStatusLabel(e.resultStatus))}</span>
+                    ${risk}
+                    <span class="history-time">${escapeHtml(when)}</span>
+                </span>
+            </div>
+            <div class="history-item-actions">
+                <button type="button" class="history-view-btn" data-history-view="${escapeHtml(String(e.id))}">${escapeHtml(t('history_view_report'))}</button>
+                <button type="button" class="history-delete-btn" data-history-delete="${escapeHtml(String(e.id))}" aria-label="${escapeHtml(t('history_delete'))}">${escapeHtml(t('history_delete'))}</button>
+            </div>
+        </li>`;
+    }).join('');
+}
+
+function initSearchHistory() {
+    const listEl = document.getElementById('historyList');
+    const clearBtn = document.getElementById('clearHistoryBtn');
+    if (listEl) {
+        listEl.addEventListener('click', async (e) => {
+            const viewBtn = e.target.closest('[data-history-view]');
+            const deleteBtn = e.target.closest('[data-history-delete]');
+            if (viewBtn) {
+                const entry = historyEntriesById.get(Number(viewBtn.getAttribute('data-history-view')));
+                if (entry) {
+                    executeSearch({
+                        district: entry.district,
+                        taluk: entry.taluk,
+                        village: entry.village,
+                        surveyNumber: entry.surveyNumber
+                    });
+                }
+                return;
+            }
+            if (deleteBtn) {
+                const id = Number(deleteBtn.getAttribute('data-history-delete'));
+                try {
+                    const res = await fetch(`/api/history/${id}`, { method: 'DELETE', credentials: 'same-origin' });
+                    if (res.ok || res.status === 404) {
+                        showToast(t('history_deleted'), 'success');
+                        await loadSearchHistory();
+                    }
+                } catch (_) { /* list refresh will reconcile */ }
+            }
+        });
+    }
+    if (clearBtn) {
+        clearBtn.addEventListener('click', async () => {
+            if (!window.confirm(t('history_confirm_clear'))) return;
+            try {
+                await fetch('/api/history', { method: 'DELETE', credentials: 'same-origin' });
+                showToast(t('history_cleared'), 'success');
+                await loadSearchHistory();
+            } catch (_) { /* ignore */ }
+        });
+    }
+    loadSearchHistory().catch(() => { });
+}
+
+// ============================================
+// Litigation Alerts (optional monitoring)
+// ============================================
+function scopeText(s) {
+    return [s.district, s.taluk, s.village, s.surveyNumber].filter(Boolean).join(' → ');
+}
+
+async function loadLitigationAlerts() {
+    const subListEl = document.getElementById('alertsSubList');
+    const subsEmptyEl = document.getElementById('alertsEmpty');
+    const alertsListEl = document.getElementById('alertsList');
+    const alertsNoneEl = document.getElementById('alertsNone');
+    if (!subListEl || !alertsListEl) return;
+
+    try {
+        const [subsRes, alertsRes] = await Promise.all([
+            fetch('/api/alerts/subscriptions', { credentials: 'same-origin' }),
+            fetch('/api/alerts?limit=20', { credentials: 'same-origin' })
+        ]);
+        const subsData = await subsRes.json();
+        const alertsData = await alertsRes.json();
+        const subs = (subsData && subsData.status === 'success' && Array.isArray(subsData.results)) ? subsData.results : [];
+        const alerts = (alertsData && alertsData.status === 'success' && Array.isArray(alertsData.results)) ? alertsData.results : [];
+
+        if (subsEmptyEl) subsEmptyEl.style.display = subs.length ? 'none' : '';
+        subListEl.innerHTML = subs.map(s => `
+            <li class="history-item" data-subscription-id="${escapeHtml(String(s.id))}">
+                <div class="history-item-main">
+                    <span class="history-location">${escapeHtml(scopeText(s))}</span>
+                    <span class="history-meta">
+                        <span class="history-status verified">${escapeHtml(t('alerts_active'))}</span>
+                        ${s.contactEmail ? `<span>${escapeHtml(s.contactEmail)}</span>` : ''}
+                        ${s.lastStatus ? `<span>${escapeHtml(s.lastStatus)}</span>` : ''}
+                    </span>
+                </div>
+                <div class="history-item-actions">
+                    <button type="button" class="history-delete-btn" data-alerts-unsubscribe="${escapeHtml(String(s.id))}">${escapeHtml(t('alerts_unsubscribe'))}</button>
+                </div>
+            </li>`).join('');
+
+        if (alertsNoneEl) alertsNoneEl.style.display = alerts.length ? 'none' : '';
+        alertsListEl.innerHTML = alerts.map(a => `
+            <li class="history-item">
+                <div class="history-item-main">
+                    <span class="history-location"><strong>${escapeHtml(a.caseReference)}</strong> &bull; ${escapeHtml(scopeText(a))}</span>
+                    <span class="history-meta">
+                        <span>${escapeHtml(a.source)}</span>
+                        <span>${escapeHtml(a.detectedAt ? new Date(a.detectedAt).toLocaleString('en-IN') : '')}</span>
+                        <span>${escapeHtml(a.deliveryStatus)}</span>
+                    </span>
+                    ${a.caseSummary ? `<span class="history-meta">${escapeHtml(a.caseSummary)}</span>` : ''}
+                </div>
+            </li>`).join('');
+    } catch (_) { /* silent: panel simply stays empty */ }
+}
+
+function initLitigationAlerts() {
+    const subscribeBtn = document.getElementById('subscribeAlertsBtn');
+    const checkBtn = document.getElementById('runAlertsCheckBtn');
+    const emailInput = document.getElementById('alertEmailInput');
+    const subListEl = document.getElementById('alertsSubList');
+
+    if (subscribeBtn) {
+        subscribeBtn.addEventListener('click', async () => {
+            const district = document.getElementById('districtSelect')?.value || '';
+            const taluk = document.getElementById('talukSelect')?.value || '';
+            const village = document.getElementById('villageInput')?.value.trim() || '';
+            const surveyNumber = document.getElementById('surveyInput')?.value.trim() || '';
+            if (!district) {
+                showAlert(currentLanguage === 'ta' ? 'குழுசேர முதலில் மாவட்டத்தை தேர்ந்தெடுக்கவும்.' : 'Select a District first, then subscribe to litigation alerts.');
+                return;
+            }
+            try {
+                const res = await fetch('/api/alerts/subscriptions', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({
+                        district,
+                        taluk: taluk || undefined,
+                        village: village || undefined,
+                        surveyNumber: surveyNumber || undefined,
+                        contactEmail: (emailInput && emailInput.value.trim()) || undefined
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok || data.status !== 'success') {
+                    showAlert(data.error || 'Could not create subscription.');
+                    return;
+                }
+                showToast(t('alerts_subscribed'), 'success');
+                await loadLitigationAlerts();
+            } catch (_) {
+                showAlert('Could not create subscription. Please try again.');
+            }
+        });
+    }
+
+    if (checkBtn) {
+        checkBtn.addEventListener('click', async () => {
+            try {
+                await fetch('/api/alerts/run-check', { method: 'POST', credentials: 'same-origin' });
+                showToast(t('alerts_checked'), 'success');
+                await loadLitigationAlerts();
+            } catch (_) { /* ignore */ }
+        });
+    }
+
+    if (subListEl) {
+        subListEl.addEventListener('click', async (e) => {
+            const btn = e.target.closest('[data-alerts-unsubscribe]');
+            if (!btn) return;
+            const id = Number(btn.getAttribute('data-alerts-unsubscribe'));
+            try {
+                const res = await fetch(`/api/alerts/subscriptions/${id}`, { method: 'DELETE', credentials: 'same-origin' });
+                if (res.ok || res.status === 404) {
+                    showToast(t('alerts_unsubscribed'), 'success');
+                    await loadLitigationAlerts();
+                }
+            } catch (_) { /* refresh reconciles */ }
+        });
+    }
+
+    loadLitigationAlerts().catch(() => { });
 }
 
 // ============================================
@@ -619,6 +951,8 @@ async function executeSearch(searchParams) {
                     return;
                 }
                 renderReport(data);
+                // Refresh Recent Searches (server recorded this search).
+                loadSearchHistory().catch(() => { });
             }, 300);
         }, 400);
 
@@ -794,13 +1128,11 @@ function renderRiskCard(risk) {
 
             el.innerHTML = `
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                    <strong style="color: var(--text-primary); font-size: 0.9rem;">${f.name}</strong>
                     <strong style="color: var(--text-primary); font-size: 0.9rem;">${escapeHtml(f.name)}</strong>
                     <span class="status-badge" style="background: ${f.severity === 'danger' ? 'rgba(239,68,68,0.2)' : f.severity === 'warning' ? 'rgba(245,158,11,0.2)' : 'rgba(16,185,129,0.2)'}; color: ${f.severity === 'danger' ? '#ef4444' : f.severity === 'warning' ? '#f59e0b' : '#10b981'}; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: 700;">
                         ${f.weight > 0 ? '+' + f.weight + ' pts' : '0 pts'}
                     </span>
                 </div>
-                <p style="margin: 0; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4;">${f.description}</p>
                 <p style="margin: 0; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4;">${escapeHtml(f.description)}</p>
                 ${jumpBtnHtml}
             `;
@@ -830,13 +1162,6 @@ function renderOwnerDetails(owner) {
     if (!owner) return;
     const statusClass = owner.verification_status === 'VERIFIED' ? 'status-badge clear' : 'status-badge pending';
     container.innerHTML = `
-        <div class="detail-row"><span class="detail-label">Titleholder Name</span><span class="detail-value font-bold">${owner.name}</span></div>
-        <div class="detail-row"><span class="detail-label">Father / Spouse Name</span><span class="detail-value">${owner.father_name}</span></div>
-        <div class="detail-row"><span class="detail-label">Deed Registration Date</span><span class="detail-value mono">${owner.registration_date}</span></div>
-        <div class="detail-row"><span class="detail-label">Statutory Source</span><span class="detail-value provenance-source">${owner.source_name || 'Tamil Nadu Land Records Registry (e-Services)'}</span></div>
-        <div class="detail-row"><span class="detail-label">Source Reference</span><span class="detail-value mono">${owner.source_reference || 'N/A'}</span></div>
-        <div class="detail-row"><span class="detail-label">Verification Date</span><span class="detail-value provenance-date mono">${owner.last_verified_at || 'Unverified'}</span></div>
-        <div class="detail-row"><span class="detail-label">Verification Status</span><span class="detail-value"><span class="${statusClass}">${owner.verification_status || 'DEMO'}</span></span></div>
         <div class="detail-row"><span class="detail-label">Titleholder Name</span><span class="detail-value font-bold">${escapeHtml(owner.name)}</span></div>
         <div class="detail-row"><span class="detail-label">Father / Spouse Name</span><span class="detail-value">${escapeHtml(owner.father_name)}</span></div>
         <div class="detail-row"><span class="detail-label">Deed Registration Date</span><span class="detail-value mono">${escapeHtml(owner.registration_date)}</span></div>
@@ -852,12 +1177,6 @@ function renderLandDetails(land) {
     const container = document.getElementById('landDetails');
     if (!land) return;
     container.innerHTML = `
-        <div class="detail-row"><span class="detail-label">Survey Number</span><span class="detail-value font-bold mono">${land.surveyNo}</span></div>
-        <div class="detail-row"><span class="detail-label">Subdivision</span><span class="detail-value mono">${land.subdivision || 'N/A'}</span></div>
-        <div class="detail-row"><span class="detail-label">Total Extent / Area</span><span class="detail-value">${land.extent}</span></div>
-        <div class="detail-row"><span class="detail-label">Revenue Classification</span><span class="detail-value">${land.classification}</span></div>
-        <div class="detail-row"><span class="detail-label">Patta Passbook No.</span><span class="detail-value mono">${land.passbook}</span></div>
-        <div class="detail-row"><span class="detail-label">Guideline / Market Estimate</span><span class="detail-value mono">${land.marketValue}</span></div>
         <div class="detail-row"><span class="detail-label">Survey Number</span><span class="detail-value font-bold mono">${escapeHtml(land.surveyNo)}</span></div>
         <div class="detail-row"><span class="detail-label">Subdivision</span><span class="detail-value mono">${escapeHtml(land.subdivision || 'N/A')}</span></div>
         <div class="detail-row"><span class="detail-label">Total Extent / Area</span><span class="detail-value">${escapeHtml(land.extent)}</span></div>
@@ -879,63 +1198,50 @@ function renderCourtCases(cases) {
         return;
     }
 
-    container.innerHTML = cases.map(c => {
-        const filtered = currentCourtFilter === 'stay' ? cases.filter(c => c.has_stay_injunction) : cases;
-
-        if (filtered.length === 0) {
-            container.innerHTML = `
+    const filtered = currentCourtFilter === 'stay' ? cases.filter(c => c.has_stay_injunction) : cases;
+    if (filtered.length === 0) {
+        container.innerHTML = `
             <div style="padding: 16px; text-align: center; color: var(--muted);">
                 <strong style="display: block; margin-bottom: 4px;">No Injunctions in Filter</strong>
                 <span style="font-size: 0.85rem;">None of the recorded suits currently carry an active interim injunction or stay order.</span>
             </div>
         `;
-            return;
-        }
+        return;
+    }
 
-        container.innerHTML = filtered.map(c => {
-            const statusBadgeClass = c.verification_status === 'VERIFIED' ? 'status-badge clear' : 'status-badge pending';
-            const cnrBtn = c.cnr_number ? `
+    container.innerHTML = filtered.map(c => {
+        const statusBadgeClass = c.verification_status === 'VERIFIED' ? 'status-badge clear' : 'status-badge pending';
+        const cnrBtn = c.cnr_number ? `
             <button type="button" class="copy-chip-btn copy-cnr-btn" data-cnr="${escapeHtml(c.cnr_number)}" title="Copy CNR Number">
                 Copy CNR
             </button>
         ` : '';
 
-            return `
+        return `
         <div class="court-case-item">
             <div class="case-header">
                 <div>
-                    <span class="case-number">${c.case_number}</span>
-                    <span style="font-size: 0.8rem; color: var(--faint); margin-left: 8px;">CNR: <span class="mono">${c.cnr_number || 'N/A'}</span></span>
                     <span class="case-number">${escapeHtml(c.case_number)}</span>
                     <span style="font-size: 0.8rem; color: var(--faint); margin-left: 8px;">CNR: <span class="mono">${escapeHtml(c.cnr_number || 'N/A')}</span>${cnrBtn}</span>
                 </div>
                 <div style="display: flex; gap: 6px; align-items: center;">
-                    <span class="${statusBadgeClass}">${c.verification_status || 'DEMO'}</span>
-                    <span class="status-badge active">${c.current_status}</span>
                     <span class="${statusBadgeClass}">${escapeHtml(c.verification_status || 'DEMO')}</span>
                     <span class="status-badge active">${escapeHtml(c.current_status)}</span>
                 </div>
             </div>
             <div class="case-details">
-                <div class="case-detail"><span class="case-detail-label">Court</span><span>${c.court_name}</span></div>
-                <div class="case-detail"><span class="case-detail-label">Type & Date</span><span>${c.case_type} &bull; Filed: <span class="mono">${c.filing_date}</span></span></div>
-                <div class="case-detail"><span class="case-detail-label">Parties</span><span>${c.petitioner} <em>vs.</em> ${c.respondent}</span></div>
-                <div class="case-detail"><span class="case-detail-label">Source</span><span class="provenance-source">${c.source_name || 'eCourts Services (NJDG)'} (<span class="mono">${c.source_reference || c.case_number}</span>)</span></div>
-                <div class="case-detail"><span class="case-detail-label">Verified At</span><span class="provenance-date mono">${c.last_verified_at || 'Unverified'}</span></div>
                 <div class="case-detail"><span class="case-detail-label">Court</span><span>${escapeHtml(c.court_name)}</span></div>
                 <div class="case-detail"><span class="case-detail-label">Type & Date</span><span>${escapeHtml(c.case_type)} &bull; Filed: <span class="mono">${escapeHtml(c.filing_date)}</span></span></div>
                 <div class="case-detail"><span class="case-detail-label">Parties</span><span>${escapeHtml(c.petitioner)} <em>vs.</em> ${escapeHtml(c.respondent)}</span></div>
-                <div class="case-detail"><span class="case-detail-label">Source</span><span class="provenance-source">${escapeHtml(c.source_name || 'eCourts Services (NJDG)')} (<span class="mono">${escapeHtml(c.source_reference || c.case_number)}</span>)</span></div>
+                <div class="case-detail"><span class="case-detail-label">Source</span><span class="provenance-source">${escapeHtml(c.source_name || 'eCourts Services (NJDG)')}</span> (<span class="mono">${escapeHtml(c.source_reference || c.case_number)}</span>)</div>
                 <div class="case-detail"><span class="case-detail-label">Verified At</span><span class="provenance-date mono">${escapeHtml(c.last_verified_at || 'Unverified')}</span></div>
                 ${c.has_stay_injunction ? '<div style="color: var(--negative-ink); font-weight: 600; margin-top: 4px;">Active Interim Injunction / Stay Order Restraining Transfer</div>' : ''}
                 ${c.is_demo ? '<div style="font-size: 11px; color: var(--warning-ink); margin-top: 2px;">[DEMO RECORD &mdash; Sample Benchmark &bull; Not Admissible as Legal Evidence]</div>' : ''}
-                <div style="margin-top: 6px; font-style: italic; color: var(--muted);">${c.case_summary || ''}</div>
                 <div style="margin-top: 6px; font-style: italic; color: var(--muted);">${escapeHtml(c.case_summary || '')}</div>
                 ${c.history && c.history.length > 0 ? `
                     <div style="margin-top: 8px; border-top: 1px solid var(--rule); padding-top: 6px;">
                         <span style="font-size: 0.75rem; font-weight: 600; color: var(--faint);">Recorded Proceedings (${c.history.length} orders):</span>
                         <ul style="margin: 4px 0 0 16px; padding: 0; font-size: 0.8rem; color: var(--muted);">
-                            ${c.history.map(h => `<li><strong class="mono">${h.hearing_date}:</strong> ${h.order_summary} (Next: <span class="mono">${h.next_hearing_date || 'N/A'}</span>)</li>`).join('')}
                             ${c.history.map(h => `<li><strong class="mono">${escapeHtml(h.hearing_date)}:</strong> ${escapeHtml(h.order_summary)} (Next: <span class="mono">${escapeHtml(h.next_hearing_date || 'N/A')}</span>)</li>`).join('')}
                         </ul>
                     </div>
@@ -943,70 +1249,61 @@ function renderCourtCases(cases) {
             </div>
         </div>
     `;
-        }).join('');
+    }).join('');
 
-        container.querySelectorAll('.copy-cnr-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                const cnr = btn.getAttribute('data-cnr');
-                if (cnr) copyToClipboard(cnr, t('toast_cnr_copied'));
-            });
+    container.querySelectorAll('.copy-cnr-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const cnr = btn.getAttribute('data-cnr');
+            if (cnr) copyToClipboard(cnr, t('toast_cnr_copied'));
         });
     });
 }
 
 function renderEncumbrances(encList) {
-            const container = document.getElementById('encDetails');
-            if (!encList || encList.length === 0) {
-                container.innerHTML = `
+    const container = document.getElementById('encDetails');
+    if (!encList || encList.length === 0) {
+        container.innerHTML = `
             <div style="padding: 16px; text-align: center; color: var(--positive-ink);">
                 <strong style="display: block; margin-bottom: 4px;">Clear Encumbrance Certificate</strong>
                 <span style="font-size: 0.85rem; color: var(--muted);">No adverse registered mortgage, lien, or court attachment found in this record.</span>
             </div>
         `;
-                return;
-            }
+        return;
+    }
 
-            container.innerHTML = encList.map(e => {
-                const filtered = currentEncFilter === 'mortgage'
-                    ? encList.filter(e => /mortgage|hypothec|loan/i.test(e.nature_of_deed || ''))
-                    : encList;
+    const filtered = currentEncFilter === 'mortgage'
+        ? encList.filter(e => /mortgage|hypothec|loan/i.test(e.nature_of_deed || ''))
+        : encList;
 
-                if (filtered.length === 0) {
-                    container.innerHTML = `
+    if (filtered.length === 0) {
+        container.innerHTML = `
             <div style="padding: 16px; text-align: center; color: var(--muted);">
                 <strong style="display: block; margin-bottom: 4px;">No Mortgages in Filter</strong>
                 <span style="font-size: 0.85rem;">No active bank mortgages recorded in this encumbrance certificate.</span>
             </div>
         `;
-                    return;
-                }
+        return;
+    }
 
-                container.innerHTML = filtered.map(e => {
-                    const statusBadgeClass = e.verification_status === 'VERIFIED' ? 'status-badge clear' : 'status-badge pending';
-                    const docBtn = e.document_number ? `
+    container.innerHTML = filtered.map(e => {
+        const statusBadgeClass = e.verification_status === 'VERIFIED' ? 'status-badge clear' : 'status-badge pending';
+        const docBtn = e.document_number ? `
             <button type="button" class="copy-chip-btn copy-doc-btn" data-doc="${escapeHtml(e.document_number)}" title="Copy Document Number">
                 Copy Doc
             </button>
         ` : '';
 
-                    return `
+        return `
         <div class="encumbrance-item">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                <strong style="color: var(--text); font-size: 0.9rem;">${e.nature_of_deed}</strong>
                 <strong style="color: var(--text); font-size: 0.9rem;">${escapeHtml(e.nature_of_deed)}</strong>
                 <div style="display: flex; gap: 6px; align-items: center;">
-                    <span class="${statusBadgeClass}">${e.verification_status || 'DEMO'}</span>
-                    <span class="status-badge pending">${e.status}</span>
                     <span class="${statusBadgeClass}">${escapeHtml(e.verification_status || 'DEMO')}</span>
                     <span class="status-badge pending">${escapeHtml(e.status)}</span>
                 </div>
             </div>
             <div style="font-size: 0.85rem; color: var(--muted); line-height: 1.45;">
-                <div><span class="case-detail-label">Document:</span> <span class="mono">${e.document_number || 'N/A'}</span> &bull; <strong>SRO:</strong> ${e.sro_office || 'N/A'}</div>
-                <div><span class="case-detail-label">Parties:</span> Executant: ${e.executant || 'N/A'} &bull; Claimant: ${e.claimant || 'N/A'}</div>
-                ${e.mortgage_amount_inr ? `<div><span class="case-detail-label">Amount:</span> <span class="mono">${e.mortgage_amount_inr}</span></div>` : ''}
-                <div><span class="case-detail-label">Source:</span> <span class="provenance-source">${e.source_name || 'TNREGINET'}</span> &bull; <strong>Verified At:</strong> <span class="provenance-date mono">${e.last_verified_at || 'Unverified'}</span></div>
                 <div><span class="case-detail-label">Document:</span> <span class="mono">${escapeHtml(e.document_number || 'N/A')}</span>${docBtn} &bull; <strong>SRO:</strong> ${escapeHtml(e.sro_office || 'N/A')}</div>
                 <div><span class="case-detail-label">Parties:</span> Executant: ${escapeHtml(e.executant || 'N/A')} &bull; Claimant: ${escapeHtml(e.claimant || 'N/A')}</div>
                 ${e.mortgage_amount_inr ? `<div><span class="case-detail-label">Amount:</span> <span class="mono">${escapeHtml(e.mortgage_amount_inr)}</span></div>` : ''}
@@ -1015,16 +1312,15 @@ function renderEncumbrances(encList) {
             </div>
         </div>
     `;
-                }).join('');
+    }).join('');
 
-                container.querySelectorAll('.copy-doc-btn').forEach(btn => {
-                    btn.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        const doc = btn.getAttribute('data-doc');
-                        if (doc) copyToClipboard(doc, t('toast_doc_copied'));
-                    });
-                });
-            });
+    container.querySelectorAll('.copy-doc-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const doc = btn.getAttribute('data-doc');
+            if (doc) copyToClipboard(doc, t('toast_doc_copied'));
+        });
+    });
 }
 
 function setMapTileLayer(type) {
@@ -1362,6 +1658,10 @@ function initVoiceRecognition() {
                             showAlert(currentLanguage === 'ta'
                                 ? 'மைக்ரோஃபோன் அனுமதி மறுக்கப்பட்டது. பிரவுசர் அமைப்புகளில் மைக்ரோஃபோனை இயக்கவும்.'
                                 : 'Microphone permission denied. Please allow microphone access in your browser settings.');
+                        } else if (event.error === 'network') {
+                            showAlert(currentLanguage === 'ta'
+                                ? 'குரல் அங்கீகாரத்தில் network error ஏற்பட்டது. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.'
+                                : 'Voice recognition network error. Please check your internet connection and try again, or type the location manually.');
                         } else if (event.error !== 'no-speech') {
                             showAlert(`Voice recognition error: ${event.error}`);
                         }
@@ -1375,27 +1675,139 @@ function initVoiceRecognition() {
                 }
 
 function parseVoiceTranscript(text) {
-                    const clean = text.toLowerCase();
-                    showAlert(`${currentLanguage === 'ta' ? 'கேட்கப்பட்டது' : 'Heard'}: "${text}"`);
+    showAlert(`${currentLanguage === 'ta' ? 'கேட்கப்பட்டது' : 'Heard'}: "${text}"`);
+    buildVoiceReview(text).catch(err => console.warn('Voice review failed:', err));
+}
 
-                    // Try to match District from cachedDistricts
-                    const distSelect = document.getElementById('districtSelect');
-                    const matchedDist = cachedDistricts.find(d =>
-                        clean.includes(d.name.toLowerCase()) ||
-                        (d.name_ta && text.includes(d.name_ta))
-                    );
+let voiceReviewState = null;
 
-                    if (matchedDist) {
-                        distSelect.value = matchedDist.name;
-                        distSelect.dispatchEvent(new Event('change'));
-                    }
+async function buildVoiceReview(text) {
+    const reviewEl = document.getElementById('voiceReview');
+    const fieldsEl = document.getElementById('voiceReviewFields');
+    const msgEl = document.getElementById('voiceReviewMsg');
+    const confirmBtn = document.getElementById('voiceConfirmBtn');
+    if (!reviewEl || !fieldsEl || !confirmBtn) return;
 
-                    // Try to extract survey number (e.g., "survey 142/1" or "சர்வே எண் 142")
-                    const surveyMatch = text.match(/(?:survey|survey no|சர்வே|சர்வே எண்|எண்)\s*[:.]?\s*([0-9]+(\/[0-9]+[A-Za-z0-9]*)?)/i);
-                    if (surveyMatch && surveyMatch[1]) {
-                        document.getElementById('surveyInput').value = surveyMatch[1].toUpperCase();
-                    }
-                }
+    const parser = window.LandGuardVoiceParser;
+    const clean = (text || '').toLowerCase();
+
+    // --- Resolve locations from real API data (never guessed) ---
+    let district = (cachedDistricts || []).find(d =>
+        clean.includes((d.name || '').toLowerCase()) ||
+        (d.name_ta && text.includes(d.name_ta))) || null;
+
+    let taluks = [];
+    if (district) {
+        try {
+            const res = await fetch(`/api/taluks?district=${encodeURIComponent(district.name)}`);
+            const data = await res.json();
+            if (data.status === 'success' && Array.isArray(data.taluks)) taluks = data.taluks;
+        } catch (_) { /* leave empty */ }
+    }
+
+    let parsed = null;
+    let surveyNumber = '';
+    if (parser) {
+        // Villages are fetched with the taluk hint so the parser can match
+        // partial spoken names against real registry records.
+        const talukHintEarly = parser.extractLabelledValue(text, 'taluk');
+        let villages = [];
+        if (district && talukHintEarly) {
+            try {
+                const vres = await fetch(`/api/villages?district=${encodeURIComponent(district.name)}&taluk=${encodeURIComponent(talukHintEarly)}&q=${encodeURIComponent(parser.extractLabelledValue(text, 'village') || '')}&limit=15`);
+                const vdata = await vres.json();
+                if (vdata.status === 'success' && Array.isArray(vdata.results)) villages = vdata.results;
+            } catch (_) { /* leave empty */ }
+        }
+        parsed = parser.parseVoiceTranscript(text, { districts: cachedDistricts, taluks, villages });
+        surveyNumber = parsed.surveyNumber || '';
+        if (!district && parsed.matches.district && parsed.matches.district.length === 1) {
+            district = parsed.matches.district[0];
+        }
+    }
+
+    const matches = parsed ? parsed.matches : { district: district ? [district] : [], taluk: [], village: [] };
+    const state = {
+        district: matches.district && matches.district.length === 1 ? matches.district[0] : (district || null),
+        taluk: matches.taluk && matches.taluk.length === 1 ? matches.taluk[0] : null,
+        village: matches.village && matches.village.length === 1 ? matches.village[0] : null,
+        surveyNumber: surveyNumber,
+        ambiguous: {}
+    };
+    ['district', 'taluk', 'village'].forEach(field => {
+        if (matches[field] && matches[field].length > 1) state.ambiguous[field] = matches[field];
+    });
+    voiceReviewState = state;
+
+    const labelFor = { district: 'District', taluk: 'Taluk', village: 'Village', survey: 'Survey Number' };
+    const fmt = v => (v && v.name) ? v.name : 'Not heard clearly';
+
+    function render() {
+        let html = '';
+        let msg = '';
+        const ambFields = Object.keys(state.ambiguous);
+        if (ambFields.length) {
+            ambFields.forEach(field => {
+                const names = state.ambiguous[field].map(m => m.name).join(', ');
+                msg += `More than one ${field} matches: ${names}. Please choose one below. `;
+                html += `<div class="voice-choice-row" role="group" aria-label="Choose ${field}">` +
+                    state.ambiguous[field].map(m =>
+                        `<button type="button" class="voice-choice-btn" data-voice-field="${field}" data-voice-value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</button>`
+                    ).join('') + `</div>`;
+            });
+        }
+        html = `<div class="voice-field-row"><span>District</span><strong>${escapeHtml(fmt(state.district))}</strong></div>` +
+               `<div class="voice-field-row"><span>Taluk</span><strong>${escapeHtml(fmt(state.taluk))}</strong></div>` +
+               `<div class="voice-field-row"><span>Village</span><strong>${escapeHtml(fmt(state.village))}</strong></div>` +
+               `<div class="voice-field-row"><span>Survey Number</span><strong>${escapeHtml(state.surveyNumber || 'Not heard clearly')}</strong></div>` + html;
+        fieldsEl.innerHTML = html;
+        if (msgEl) msgEl.textContent = msg.trim();
+        const ready = Object.keys(state.ambiguous).length === 0 && state.district && state.taluk && state.village && state.surveyNumber;
+        confirmBtn.disabled = !ready;
+        fieldsEl.querySelectorAll('[data-voice-field]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const field = btn.getAttribute('data-voice-field');
+                const value = btn.getAttribute('data-voice-value');
+                const found = (state.ambiguous[field] || []).find(m => m.name === value);
+                if (found) state[field] = found;
+                delete state.ambiguous[field];
+                render();
+            });
+        });
+    }
+
+    reviewEl.style.display = 'block';
+    render();
+}
+
+async function applyVoiceReviewAndSearch() {
+    const state = voiceReviewState;
+    if (!state || !state.district || !state.taluk || !state.village || !state.surveyNumber) return;
+    const distSelect = document.getElementById('districtSelect');
+    const talukSelect = document.getElementById('talukSelect');
+    const villageInput = document.getElementById('villageInput');
+    const surveyInputEl = document.getElementById('surveyInput');
+    if (!distSelect || !talukSelect || !villageInput || !surveyInputEl) return;
+
+    distSelect.value = state.district.name;
+    distSelect.dispatchEvent(new Event('change'));
+    await new Promise(r => setTimeout(r, 600));
+    talukSelect.value = state.taluk.name;
+    talukSelect.disabled = false;
+    talukSelect.dispatchEvent(new Event('change'));
+    villageInput.value = state.village.name;
+    surveyInputEl.value = state.surveyNumber;
+    updateClearButtons();
+
+    const reviewEl = document.getElementById('voiceReview');
+    if (reviewEl) reviewEl.style.display = 'none';
+    executeSearch({
+        district: state.district.name,
+        taluk: state.taluk.name,
+        village: state.village.name,
+        surveyNumber: state.surveyNumber
+    });
+}
 
 // ============================================
 // Context-Bound AI Legal Chatbot

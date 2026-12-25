@@ -16,6 +16,9 @@ let db = null;
 function getDb() {
     if (!db) {
         db = new DatabaseSync(dbPath);
+        // Wait briefly for locks instead of failing when another
+        // connection/process writes at the same moment.
+        try { db.exec('PRAGMA busy_timeout = 5000;'); } catch (_) { }
         try {
             runMigrations(db);
         } catch (err) {
@@ -419,6 +422,7 @@ function searchLandParcel({ district, taluk, village, surveyNumber, mode, checkL
 module.exports = {
     RecordClassification,
     getDataSourceStatus,
+    getDb,
     getDistricts,
     getTaluks,
     getVillages,

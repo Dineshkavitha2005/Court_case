@@ -145,3 +145,69 @@ CREATE TABLE IF NOT EXISTS encumbrances (
 );
 
 CREATE INDEX IF NOT EXISTS idx_encumbrances_parcel ON encumbrances (parcel_id);
+
+-- 8. Search History (per-user; anonymous cookie identity)
+-- Stores only user-submitted search parameters + server-computed
+-- result status/risk score. No owner/case/sensitive legal data.
+CREATE TABLE IF NOT EXISTS search_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id TEXT NOT NULL,
+    district TEXT NOT NULL,
+    taluk TEXT NOT NULL,
+    village TEXT NOT NULL,
+    survey_number TEXT NOT NULL,
+    result_status TEXT NOT NULL,
+    risk_score INTEGER,
+    created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_search_history_user ON search_history (user_id, created_at DESC, id DESC);
+
+-- 9. Litigation Alert Subscriptions (optional monitoring)
+-- Scope: district required; taluk/village/survey number narrow it.
+-- Alerts fire only for NEW verified case references from authorized
+-- sources (never demo/fabricated). See docs/LITIGATION_MONITORING.md.
+CREATE TABLE IF NOT EXISTS litigation_subscriptions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id TEXT NOT NULL,
+    contact_email TEXT,
+    district TEXT NOT NULL,
+    taluk TEXT,
+    village TEXT,
+    survey_number TEXT,
+    is_active INTEGER NOT NULL DEFAULT 1,
+    baseline_done INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    last_checked_at TEXT,
+    last_status TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_litigation_subs_user ON litigation_subscriptions (user_id, is_active);
+CREATE INDEX IF NOT EXISTS idx_litigation_subs_active ON litigation_subscriptions (is_active);
+
+-- Baseline of case references already known to a subscription, so
+-- pre-existing cases do not alert; only newly appearing ones do.
+CREATE TABLE IF NOT EXISTS litigation_seen_refs (
+    subscription_id INTEGER NOT NULL REFERENCES litigation_subscriptions(id) ON DELETE CASCADE,
+    case_reference TEXT NOT NULL,
+    source TEXT NOT NULL,
+    first_seen_at TEXT NOT NULL,
+    PRIMARY KEY (subscription_id, case_reference, source)
+);
+
+CREATE TABLE IF NOT EXISTS litigation_alerts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    subscription_id INTEGER NOT NULL REFERENCES litigation_subscriptions(id) ON DELETE CASCADE,
+    user_id TEXT NOT NULL,
+    district TEXT NOT NULL,
+    taluk TEXT,
+    village TEXT,
+    survey_number TEXT,
+    source TEXT NOT NULL,
+    case_reference TEXT NOT NULL,
+    case_summary TEXT,
+    detected_at TEXT NOT NULL,
+    delivery_status TEXT NOT NULL DEFAULT 'pending',
+    delivery_detail TEXT,
+    UNIQUE (subscription_id, case_reference, source)
+);
+CREATE INDEX IF NOT EXISTS idx_litigation_alerts_user ON litigation_alerts (user_id, detected_at DESC, id DESC);

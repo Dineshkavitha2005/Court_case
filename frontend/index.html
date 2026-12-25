@@ -37,7 +37,7 @@
         <div class="nav-container">
             <a href="#" class="nav-logo">
                 <div class="logo-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" aria-hidden="true" focusable="false">
                         <path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z" />
                         <circle cx="12" cy="10" r="3" />
                     </svg>
@@ -135,7 +135,7 @@
         <div class="hero-visual">
             <div class="floating-card card-1">
                 <div class="fc-icon green">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" aria-hidden="true" focusable="false">
                         <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
                         <polyline points="22 4 12 14.01 9 11.01" />
                     </svg>
@@ -147,7 +147,7 @@
             </div>
             <div class="floating-card card-2">
                 <div class="fc-icon amber">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" aria-hidden="true" focusable="false">
                         <path
                             d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                         <line x1="12" y1="9" x2="12" y2="13" />
@@ -161,7 +161,7 @@
             </div>
             <div class="floating-card card-3">
                 <div class="fc-icon red">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" aria-hidden="true" focusable="false">
                         <circle cx="12" cy="12" r="10" />
                         <line x1="15" y1="9" x2="9" y2="15" />
                         <line x1="9" y1="9" x2="15" y2="15" />
@@ -202,6 +202,20 @@
             </div>
 
             <!-- Validation Error Alert Container -->
+            <!-- Voice Review Panel (confirm before searching) -->
+            <div class="voice-review" id="voiceReview" style="display: none;" role="region" aria-label="Review voice search">
+                <div class="voice-review-head">
+                    <h3>Review what we heard</h3>
+                    <p id="voiceReviewMsg" role="status" aria-live="polite"></p>
+                </div>
+                <div id="voiceReviewFields"></div>
+                <div class="voice-review-actions">
+                    <button type="button" class="voice-btn" id="voiceCancelReviewBtn">Cancel</button>
+                    <button type="button" class="search-btn" id="voiceConfirmBtn" disabled>Confirm &amp; Search</button>
+                </div>
+            </div>
+
+            <!-- Validation Error Alert Container -->
             <div class="validation-alert" id="validationAlert" style="display: none;" role="alert">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
                     <circle cx="12" cy="12" r="10"></circle>
@@ -214,137 +228,160 @@
             <form class="search-form" id="searchForm" novalidate>
                 <div class="form-grid-4">
                     <!-- 1. District Selection -->
-                    <div class="form-group">
-                        <div class="form-group" id="groupDistrict">
-                            <label for="districtSelect" class="form-label">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16"
-                                    height="16">
-                                    <path
-                                        d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z" />
-                                </svg>
-                                <span data-i18n="label_district">District</span> *
-                            </label>
-                            <div class="select-wrapper">
-                                <select id="districtSelect" required>
-                                    <option value="" disabled selected data-i18n="opt_select_district">Select
-                                        District...</option>
-                                </select>
-                            </div>
+                    <div class="form-group" id="groupDistrict">
+                        <label for="districtSelect" class="form-label">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true" focusable="false">
+                                <path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z" />
+                            </svg>
+                            <span data-i18n="label_district">District</span> *
+                        </label>
+                        <div class="select-wrapper">
+                            <select id="districtSelect" required>
+                                <option value="" disabled selected data-i18n="opt_select_district">Select District...</option>
+                            </select>
                         </div>
+                    </div>
 
-                        <!-- 2. Taluk Selection -->
-                        <div class="form-group">
-                            <div class="form-group" id="groupTaluk">
-                                <label for="talukSelect" class="form-label">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                        width="16" height="16">
-                                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                                        <polyline points="9 22 9 12 15 12 15 22" />
-                                    </svg>
-                                    <span data-i18n="label_taluk">Taluk</span> *
-                                </label>
-                                <div class="select-wrapper">
-                                    <select id="talukSelect" disabled required>
-                                        <option value="" disabled selected data-i18n="opt_select_taluk">Select District
-                                            First...</option>
-                                    </select>
-                                </div>
-                            </div>
+                    <!-- 2. Taluk Selection -->
+                    <div class="form-group" id="groupTaluk">
+                        <label for="talukSelect" class="form-label">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true" focusable="false">
+                                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                                <polyline points="9 22 9 12 15 12 15 22" />
+                            </svg>
+                            <span data-i18n="label_taluk">Taluk</span> *
+                        </label>
+                        <div class="select-wrapper">
+                            <select id="talukSelect" disabled required>
+                                <option value="" disabled selected data-i18n="opt_select_taluk">Select District First...</option>
+                            </select>
+                        </div>
+                    </div>
 
-                            <!-- 3. Village Autocomplete -->
-                            <div class="form-group">
-                                <div class="form-group" id="groupVillage">
-                                    <label for="villageInput" class="form-label">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                            width="16" height="16">
-                                            <circle cx="12" cy="10" r="3" />
-                                            <path d="M12 21.7C17.3 17 20 13 20 10a8 8 0 1 0-16 0c0 3 2.7 7 8 11.7z" />
-                                        </svg>
-                                        <span data-i18n="label_village">Village</span> *
-                                    </label>
-                                    <div class="input-wrapper">
-                                        <input type="text" id="villageInput" placeholder="Type village name..."
-                                            autocomplete="off" disabled required>
-                                        <button type="button" class="input-clear-btn" id="villageClearBtn"
-                                            aria-label="Clear Village Input" style="display: none;">&times;</button>
-                                        <div class="input-spinner" id="villageSpinner" style="display: none;"></div>
-                                        <div class="input-glow"></div>
-                                    </div>
-                                    <div class="suggestions-dropdown" id="villageSuggestions"></div>
-                                </div>
+                    <!-- 3. Village Autocomplete -->
+                    <div class="form-group" id="groupVillage">
+                        <label for="villageInput" class="form-label">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true" focusable="false">
+                                <circle cx="12" cy="10" r="3" />
+                                <path d="M12 21.7C17.3 17 20 13 20 10a8 8 0 1 0-16 0c0 3 2.7 7 8 11.7z" />
+                            </svg>
+                            <span data-i18n="label_village">Village</span> *
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="text" id="villageInput" placeholder="Type village name..." autocomplete="off" disabled required>
+                            <button type="button" class="input-clear-btn" id="villageClearBtn" aria-label="Clear Village Input" style="display: none;">&times;</button>
+                            <div class="input-spinner" id="villageSpinner" style="display: none;"></div>
+                            <div class="input-glow"></div>
+                        </div>
+                        <div class="suggestions-dropdown" id="villageSuggestions"></div>
+                    </div>
 
-                                <!-- 4. Survey Number -->
-                                <div class="form-group">
-                                    <div class="form-group" id="groupSurvey">
-                                        <label for="surveyInput" class="form-label">
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                                width="16" height="16">
-                                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-                                                <line x1="3" y1="9" x2="21" y2="9" />
-                                                <line x1="9" y1="21" x2="9" y2="9" />
-                                            </svg>
-                                            <span data-i18n="label_survey">Survey Number</span> *
-                                        </label>
-                                        <div class="input-wrapper">
-                                            <input type="text" id="surveyInput" placeholder="e.g., 142/1, 88/2A..."
-                                                autocomplete="off" required>
-                                            <button type="button" class="input-clear-btn" id="surveyClearBtn"
-                                                aria-label="Clear Survey Number" style="display: none;">&times;</button>
-                                            <div class="input-glow"></div>
-                                        </div>
-                                        <div class="suggestions-dropdown" id="surveySuggestions"></div>
-                                    </div>
-                                </div>
+                    <!-- 4. Survey Number -->
+                    <div class="form-group" id="groupSurvey">
+                        <label for="surveyInput" class="form-label">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true" focusable="false">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                                <line x1="3" y1="9" x2="21" y2="9" />
+                                <line x1="9" y1="21" x2="9" y2="9" />
+                            </svg>
+                            <span data-i18n="label_survey">Survey Number</span> *
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="text" id="surveyInput" placeholder="e.g., 142/1, 88/2A..." autocomplete="off" required>
+                            <button type="button" class="input-clear-btn" id="surveyClearBtn" aria-label="Clear Survey Number" style="display: none;">&times;</button>
+                            <div class="input-glow"></div>
+                        </div>
+                        <div class="suggestions-dropdown" id="surveySuggestions"></div>
+                    </div>
 
-                                <div class="form-actions-row">
-                                    <!-- Voice Input Button -->
-                                    <button type="button" class="voice-btn" id="voiceBtn"
-                                        title="Voice Search (Tamil / English)">
-                                        <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                            stroke-width="2" width="18" height="18">
-                                            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
-                                            <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-                                            <line x1="12" y1="19" x2="12" y2="23" />
-                                            <line x1="8" y1="23" x2="16" y2="23" />
-                                        </svg>
-                                        <span id="voiceBtnLabel" data-i18n="btn_voice">Voice Search</span>
-                                    </button>
+                    <div class="form-actions-row">
+                        <!-- Voice Input Button -->
+                        <button type="button" class="voice-btn" id="voiceBtn" title="Voice Search (Tamil / English)">
+                            <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" aria-hidden="true" focusable="false">
+                                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                                <line x1="12" y1="19" x2="12" y2="23" />
+                                <line x1="8" y1="23" x2="16" y2="23" />
+                            </svg>
+                            <span id="voiceBtnLabel" data-i18n="btn_voice">Voice Search</span>
+                        </button>
 
-                                    <!-- Submit Button -->
-                                    <button type="submit" class="search-btn" id="searchBtn">
-                                        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                            stroke-width="2" width="20" height="20">
-                                            <circle cx="11" cy="11" r="8" />
-                                            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                                        </svg>
-                                        <span data-i18n="btn_check_risk">Check Litigation Risk</span>
-                                        <div class="btn-shimmer"></div>
-                                    </button>
-                                </div>
+                        <!-- Submit Button -->
+                        <button type="submit" class="search-btn" id="searchBtn">
+                            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" aria-hidden="true" focusable="false">
+                                <circle cx="11" cy="11" r="8" />
+                                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                            </svg>
+                            <span data-i18n="btn_check_risk">Check Litigation Risk</span>
+                        </button>
+                    </div>
 
-                                <!-- Tamil Nadu Example Quick Chips -->
-                                <div class="search-examples">
-                                    <span class="examples-title" data-i18n="sample_cases">Documented Reference
-                                        Cases:</span>
-                                    <button type="button" class="example-chip chip-high" data-dist="Coimbatore"
-                                        data-taluk="Coimbatore South" data-village="Alanthurai (TP)"
-                                        data-survey="142/1">
-                                        Coimbatore &bull; Alanthurai (142/1) &bull; Active Suit
-                                    </button>
-                                    <button type="button" class="example-chip chip-med" data-dist="Kancheepuram"
-                                        data-taluk="Sriperumbudur" data-village="Nemili" data-survey="88/2A">
-                                        Kancheepuram &bull; Nemili (88/2A) &bull; Bank Mortgage
-                                    </button>
-                                    <button type="button" class="example-chip chip-low" data-dist="Chennai"
-                                        data-taluk="Velachery" data-village="Velachery" data-survey="45/1">
-                                        Chennai &bull; Velachery (45/1) &bull; Clear Title
-                                    </button>
-                                    <button type="button" class="example-chip chip-high" data-dist="Madurai"
-                                        data-taluk="Madurai North" data-village="Othakadai" data-survey="72/3">
-                                        Madurai &bull; Othakadai (72/3) &bull; Multiple Suits
-                                    </button>
-                                </div>
+                    <!-- Tamil Nadu Example Quick Chips -->
+                    <div class="search-examples">
+                        <span class="examples-title" data-i18n="sample_cases">Documented Reference Cases:</span>
+                        <button type="button" class="example-chip chip-high" data-dist="Coimbatore" data-taluk="Coimbatore South" data-village="Alanthurai (TP)" data-survey="142/1">
+                            Coimbatore &bull; Alanthurai (142/1) &bull; Active Suit
+                        </button>
+                        <button type="button" class="example-chip chip-med" data-dist="Kancheepuram" data-taluk="Sriperumbudur" data-village="Nemili" data-survey="88/2A">
+                            Kancheepuram &bull; Nemili (88/2A) &bull; Bank Mortgage
+                        </button>
+                        <button type="button" class="example-chip chip-low" data-dist="Chennai" data-taluk="Velachery" data-village="Velachery" data-survey="45/1">
+                            Chennai &bull; Velachery (45/1) &bull; Clear Title
+                        </button>
+                        <button type="button" class="example-chip chip-high" data-dist="Madurai" data-taluk="Madurai North" data-village="Othakadai" data-survey="72/3">
+                            Madurai &bull; Othakadai (72/3) &bull; Multiple Suits
+                        </button>
+                    </div>
+                </div>
             </form>
+
+            <!-- Recent Searches (this browser only) -->
+            <div class="history-card" id="historyCard">
+                <div class="history-header">
+                    <h3 class="history-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" aria-hidden="true" focusable="false">
+                            <path d="M3 12a9 9 0 1 0 2.6-6.3L3 8" />
+                            <path d="M3 3v5h5" />
+                            <path d="M12 7v5l3.5 2" />
+                        </svg>
+                        <span data-i18n="history_recent">Recent Searches</span>
+                    </h3>
+                    <button type="button" class="history-clear-btn" id="clearHistoryBtn" disabled>
+                        <span data-i18n="history_clear_all">Clear All History</span>
+                    </button>
+                </div>
+                <p class="history-empty" id="historyEmpty" data-i18n="history_empty">No searches yet. Your recent searches will appear here.</p>
+                <ul class="history-list" id="historyList"></ul>
+                <p class="history-note">Stored only in this browser&rsquo;s private history. Use View Report to re-run a search and see the current report.</p>
+            </div>
+
+            <!-- Litigation Alerts (optional monitoring, this browser only) -->
+            <div class="history-card alerts-card" id="alertsCard">
+                <div class="history-header">
+                    <h3 class="history-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" aria-hidden="true" focusable="false">
+                            <path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8" />
+                            <path d="M13.7 20a1.9 1.9 0 0 1-3.4 0" />
+                        </svg>
+                        <span data-i18n="alerts_title">Litigation Alerts</span>
+                    </h3>
+                    <button type="button" class="history-clear-btn" id="runAlertsCheckBtn">
+                        <span data-i18n="alerts_check_now">Check Now</span>
+                    </button>
+                </div>
+                <p class="alerts-note" data-i18n="alerts_note">Optional monitoring: subscribe to the District / Taluk / Village / Survey Number currently selected above. We alert only when a new verified record appears.</p>
+                <div class="alerts-subscribe-row">
+                    <input type="email" id="alertEmailInput" class="alerts-email-input" placeholder="Email for alerts (optional)" autocomplete="email" aria-label="Email for litigation alerts (optional)">
+                    <button type="button" class="history-view-btn" id="subscribeAlertsBtn">
+                        <span data-i18n="alerts_subscribe">Subscribe to This Search</span>
+                    </button>
+                </div>
+                <p class="history-empty" id="alertsEmpty" data-i18n="alerts_none_subs">No active subscriptions yet.</p>
+                <ul class="history-list" id="alertsSubList"></ul>
+                <h4 class="alerts-list-title" data-i18n="alerts_your_alerts">Your Alerts</h4>
+                <p class="history-empty" id="alertsNone" data-i18n="alerts_no_alerts">No alerts yet. New verified records will appear here.</p>
+                <ul class="history-list" id="alertsList"></ul>
+            </div>
         </div>
     </section>
 
@@ -352,7 +389,7 @@
     <div class="loading-overlay" id="loadingOverlay">
         <div class="loading-content">
             <div class="loading-spinner">
-                <l-quantum size="48" speed="1.75" color="#0f172a"></l-quantum>
+                <l-quantum size="48" speed="1.75" color="#007a75"></l-quantum>
             </div>
             <h3 class="loading-title" data-i18n="loading_title">Querying Registry Records</h3>
             <p class="loading-text" id="loadingText" data-i18n="loading_step_1">Querying Tamil Nadu revenue and court
@@ -423,8 +460,7 @@
                         <p class="result-meta" id="resultMeta"></p>
                     </div>
                     <div class="result-actions">
-                        <button class="pdf-btn" id="pdfBtn" type="button">
-                            <button class="pdf-btn" id="pdfBtn" type="button"
+                        <button class="pdf-btn" id="pdfBtn" type="button"
                                 title="Print or save official PDF legal summary">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18"
                                     height="18">
@@ -465,7 +501,7 @@
                     <div class="risk-card-inner">
                         <div class="risk-gauge-area">
                             <div class="risk-gauge" id="riskGauge">
-                                <svg viewBox="0 0 200 120" class="gauge-svg">
+                                <svg viewBox="0 0 200 120" class="gauge-svg" width="200" height="120" aria-hidden="true" focusable="false">
                                     <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="rgba(255,255,255,0.1)"
                                         stroke-width="14" stroke-linecap="round" />
                                     <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="url(#gaugeGradient)"
@@ -497,7 +533,7 @@
                                 <span>Scoring Methodology</span>
                             </button>
                         </div>
-                        <div class="risk-factors" id="riskFactors">
+                        <div class="risk-factors" data-duplicate-removed="true">
                             <!-- Populated with transparent deterministic factors -->
                             <div class="risk-breakdown-area">
                                 <div class="risk-factors-header">
@@ -543,7 +579,7 @@
                         <div class="info-card owner-card" id="ownerCard">
                             <div class="card-header">
                                 <div class="card-icon owner-icon">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" aria-hidden="true" focusable="false">
                                         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                                         <circle cx="12" cy="7" r="4" />
                                     </svg>
@@ -559,7 +595,7 @@
                         <div class="info-card land-card" id="landCard">
                             <div class="card-header">
                                 <div class="card-icon land-icon">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" aria-hidden="true" focusable="false">
                                         <rect x="3" y="3" width="18" height="18" rx="2" />
                                         <path d="M3 9h18" />
                                         <path d="M9 21V9" />
@@ -576,7 +612,7 @@
                         <div class="info-card map-card" id="mapCard">
                             <div class="card-header">
                                 <div class="card-icon map-icon">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" aria-hidden="true" focusable="false">
                                         <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
                                         <line x1="9" y1="3" x2="9" y2="18" />
                                         <line x1="15" y1="6" x2="15" y2="21" />
@@ -598,7 +634,7 @@
                                     role="region"
                                     aria-label="Approximate village location map"
                                     aria-labelledby="mapHeading"
-                                    style="width: 100%; height: 260px; border-radius: var(--radius-sm); border: 1px solid var(--border-glass); background: #070913; position: relative; overflow: hidden;">
+                                    style="width: 100%; height: 260px; border-radius: var(--radius-sm); border: 1px solid var(--border-glass); background: var(--raised); position: relative; overflow: hidden;">
                                 </div>
                                 <div class="map-overlay-legend">
                                     <span class="legend-dot" id="legendDot"></span>
@@ -622,7 +658,7 @@
                         <div class="info-card court-card" id="courtCard">
                             <div class="card-header">
                                 <div class="card-icon court-icon">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" aria-hidden="true" focusable="false">
                                         <path d="M12 2L2 7l10 5 10-5-10-5z" />
                                         <path d="M2 17l10 5 10-5" />
                                         <path d="M2 12l10 5 10-5" />
@@ -643,7 +679,7 @@
                         <div class="info-card enc-card" id="encCard">
                             <div class="card-header">
                                 <div class="card-icon enc-icon">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" aria-hidden="true" focusable="false">
                                         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                                         <polyline points="14 2 14 8 20 8" />
                                         <line x1="16" y1="13" x2="8" y2="13" />
@@ -665,7 +701,7 @@
                         <div class="info-card ai-analyst-card" id="aiAnalystCard" style="grid-column: span 2;">
                             <div class="card-header">
                                 <div class="card-icon ai-icon">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" aria-hidden="true" focusable="false">
                                         <path
                                             d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
                                         <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
@@ -673,7 +709,6 @@
                                     </svg>
                                 </div>
                                 <h3 data-i18n="card_ai">AI Legal Analyst Due Diligence Notes</h3>
-                                <span class="ai-badge" id="aiModelBadge">Verified Reasoning Mode</span>
                                 <div class="ai-header-controls">
                                     <span class="ai-badge" id="aiModelBadge">Verified Reasoning Mode</span>
                                     <button type="button" class="ai-copy-btn" id="copyAiAnalysisBtn"
@@ -697,7 +732,7 @@
                     <div class="sources-card" id="sourcesCard">
                         <div class="card-header">
                             <div class="card-icon source-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" aria-hidden="true" focusable="false">
                                     <polyline points="9 11 12 14 22 4" />
                                     <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
                                 </svg>
@@ -740,7 +775,7 @@
             <div class="features-grid">
                 <div class="feature-card">
                     <div class="feature-icon fi-1">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" aria-hidden="true" focusable="false">
                             <path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z" />
                         </svg>
                     </div>
@@ -750,7 +785,7 @@
                 </div>
                 <div class="feature-card">
                     <div class="feature-icon fi-2">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" aria-hidden="true" focusable="false">
                             <polygon
                                 points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
                         </svg>
@@ -761,7 +796,7 @@
                 </div>
                 <div class="feature-card">
                     <div class="feature-icon fi-3">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" aria-hidden="true" focusable="false">
                             <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
                             <path d="M7 11V7a5 5 0 0 1 10 0v4" />
                         </svg>
@@ -819,12 +854,6 @@
                         <span class="chat-status"><span class="status-dot"></span>Context-Bound Verified</span>
                     </div>
                 </div>
-                <button class="chat-close-btn" id="chatCloseBtn" aria-label="Close Chat">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-                        <line x1="18" y1="6" x2="6" y2="18"></line>
-                        <line x1="6" y1="6" x2="18" y2="18"></line>
-                    </svg>
-                </button>
                 <div class="chat-header-actions">
                     <button class="chat-expand-btn" id="chatExpandBtn" aria-label="Maximize or minimize chat panel"
                         title="Toggle full height">
@@ -894,7 +923,7 @@
                 <div class="footer-brand">
                     <div class="nav-logo">
                         <div class="logo-icon">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" aria-hidden="true" focusable="false">
                                 <path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z" />
                                 <circle cx="12" cy="10" r="3" />
                             </svg>
@@ -911,6 +940,7 @@
     </footer>
 
     <!-- Scripts (No data.js loaded: clean API-based client) -->
+    <script src="voiceParser.js"></script>
     <script src="app.js"></script>
 </body>
 
