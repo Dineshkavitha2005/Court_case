@@ -1,9 +1,7 @@
 # LandGuard — Tamil Nadu Land Litigation Due Diligence Platform
 
 LandGuard is a secure, reliable web application designed to facilitate preliminary land due diligence and litigation risk assessment across Tamil Nadu, India. By organizing statutory administrative hierarchies (District &rarr; Taluk &rarr; Village &rarr; Survey Number) and querying verified legal and revenue datasets, LandGuard helps property buyers, advocates, and financial institutions identify recorded litigation risks before entering property transactions.
-
 ---
-
 ## Architecture Overview
 
 ```
