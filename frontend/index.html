@@ -36,22 +36,22 @@
     <!-- Top Navigation -->
     <nav class="navbar" id="navbar">
         <div class="nav-container">
-            <a href="#" class="nav-logo">
-                <div class="logo-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" aria-hidden="true" focusable="false">
-                        <path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z" />
-                        <circle cx="12" cy="10" r="3" />
+            <a href="#home" class="nav-logo">
+                <div class="logo-icon lg-shield-mark" aria-hidden="true">
+                    <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" width="32" height="32">
+                        <path d="M18 3L7 7.5V15.5C7 22.3 11.7 28.4 18 30.5C24.3 28.4 29 22.3 29 15.5V7.5L18 3Z" fill="#e9f2ec" stroke="#163d2d" stroke-width="2" stroke-linejoin="round"/>
+                        <path d="M13.5 16.5L16.8 19.8L23 13.5" stroke="#163d2d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M4 26L18 33L32 26L25 22.5L18 26L11 22.5L4 26Z" fill="#163d2d" opacity="0.18"/>
                     </svg>
                 </div>
-                <span>LandGuard</span>
-                <span class="live-status-pill" title="Connected to Tamil Nadu Land & Judicial Index">
-                    <span class="pulse-beacon"></span>
-                    <span class="status-pill-text">TN Gateway Live</span>
+                <span class="nav-brand-text">
+                    <span class="nav-brand-name">LandGuard</span>
+                    <span class="nav-brand-sub">Tamil Nadu Land Due Diligence Platform</span>
                 </span>
             </a>
             <div class="nav-links" id="navLinks">
-                <a href="#home" class="nav-link active" data-i18n="nav_home">Home</a>
-                <a href="#search-section" class="nav-link" data-i18n="nav_search">Search</a>
+                <a href="#search-section" class="nav-link active" data-i18n="nav_search">Search Records</a>
+                <a href="#registries" class="nav-link">Data Sources</a>
                 <a href="#features" class="nav-link" data-i18n="nav_features">Features</a>
                 <a href="#about" class="nav-link" data-i18n="nav_about">About</a>
             </div>
@@ -59,13 +59,13 @@
                 <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle Theme"
                     title="Toggle Theme">
                     <svg class="theme-icon sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="2" width="18" height="18">
+                        stroke-width="2" width="16" height="16">
                         <circle cx="12" cy="12" r="4" />
                         <path
                             d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
                     </svg>
                     <svg class="theme-icon moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="2" width="18" height="18">
+                        stroke-width="2" width="16" height="16">
                         <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
                     </svg>
                     <span class="theme-label" id="themeLabel">Light</span>
@@ -87,116 +87,29 @@
         <!-- Mobile Navigation Menu Drawer -->
         <div class="mobile-nav-drawer" id="mobileNavDrawer">
             <a href="#home" class="mobile-nav-link active" data-i18n="nav_home">Home</a>
-            <a href="#search-section" class="mobile-nav-link" data-i18n="nav_search">Search</a>
+            <a href="#search-section" class="mobile-nav-link" data-i18n="nav_search">Search Records</a>
+            <a href="#registries" class="mobile-nav-link">Data Sources</a>
             <a href="#features" class="mobile-nav-link" data-i18n="nav_features">Features</a>
             <a href="#about" class="mobile-nav-link" data-i18n="nav_about">About</a>
         </div>
     </nav>
 
-    <!-- Hero Section (Projexora-inspired 2-column light + dark framed dashboard) -->
-    <section class="hero" id="home">
-        <div class="hero-content">
-            <div class="hero-badge">
-                <span class="badge-dot"></span>
-                <span data-i18n="hero_badge">Tamil Nadu Land Due Diligence Platform</span>
-            </div>
-            <h1 class="hero-title">
-                <span data-i18n="hero_title_1">Verify land</span> <span class="hero-title-accent"
-                    data-i18n="hero_title_2">litigation risk</span> <span data-i18n="hero_title_3">in Tamil Nadu</span>
+    <!-- Combined Centered Hero + Floating Search Card (Matches Reference Image 1) -->
+    <section class="lg-hero-band" id="home">
+        <div class="lg-hero-inner">
+            <h1 class="hero-title lg-hero-title">
+                <span data-i18n="hero_title_1">Verify Tamil Nadu</span>
+                <span class="hero-title-accent" data-i18n="hero_title_2">Land Records &amp;</span>
+                <span data-i18n="hero_title_3">Legal Title</span>
             </h1>
-            <p class="hero-subtitle" data-i18n="hero_subtitle">
-                Systematic statutory due diligence across Tamil Nadu. Search by District, Taluk, Village, and Survey
-                Number to uncover recorded court suits, interim stay orders, and encumbrances.
-            </p>
-            <div class="hero-cta-group">
-                <a href="#search-section" class="hero-cta" id="heroCta">
-                    <span data-i18n="btn_start_search">Start Verification Search</span>
-                    <span class="px-arrow-circle" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13">
-                            <path d="M5 12h14M12 5l7 7-7 7" />
-                        </svg>
-                    </span>
-                </a>
-                <a href="#features" class="px-btn-outline">
-                    <span>How it works</span>
-                    <span class="px-arrow-circle dark" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13">
-                            <path d="M5 12h14M12 5l7 7-7 7" />
-                        </svg>
-                    </span>
-                </a>
-            </div>
-            <p class="px-trust-line">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-                <span>Covers 38 districts &bull; 178+ taluks &bull; 14,500+ revenue villages</span>
+            <p class="hero-subtitle lg-hero-subtitle" data-i18n="hero_subtitle">
+                Instant statutory due diligence, court case checks, encumbrances, and risk assessment across 38 districts, 178+ taluks, and 14,500+ villages.
             </p>
         </div>
-        <div class="hero-visual" aria-hidden="true">
-            <div class="px-device-frame">
-                <div class="px-frame-card">
-                    <div class="px-frame-top">
-                        <span class="px-frame-title">Parcel Check Overview</span>
-                        <span class="px-frame-pill">TN Public Index</span>
-                    </div>
-                    <div class="px-frame-metrics">
-                        <div class="px-metric">
-                            <span class="px-metric-label">Districts</span>
-                            <span class="px-metric-val">38</span>
-                        </div>
-                        <div class="px-metric dark">
-                            <span class="px-metric-label">Villages</span>
-                            <span class="px-metric-val">14.5k+</span>
-                        </div>
-                    </div>
-                    <div class="px-frame-map">
-                        <img src="parcel-illustration.svg" alt="" width="480" height="210">
-                    </div>
-                    <div class="px-frame-bars">
-                        <div class="px-bar-item"><span>Court Suits</span><span class="px-track"><i style="width:74%;background:#10b981;"></i></span></div>
-                        <div class="px-bar-item"><span>Stay Orders</span><span class="px-track"><i style="width:46%;background:#ff5a26;"></i></span></div>
-                        <div class="px-bar-item"><span>Mortgages</span><span class="px-track"><i style="width:60%;background:#5b7cfa;"></i></span></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
 
-    <!-- Projexora-style Dark Ticker Banner -->
-    <div class="px-ticker" aria-hidden="true">
-        <div class="px-ticker-inner">
-            <span>CHECK COURT CASES</span><i class="px-spark">+</i>
-            <span>INTERIM STAY ORDERS</span><i class="px-spark">+</i>
-            <span>BANK MORTGAGES</span><i class="px-spark">+</i>
-            <span>38 DISTRICTS</span><i class="px-spark">+</i>
-            <span>ZERO FAKE DATA</span>
-        </div>
-    </div>
-
-    <!-- Search Section (4-Level Hierarchy) -->
-    <section class="search-section" id="search-section">
-        <div class="search-container">
-            <div class="px-steps" aria-label="How to search">
-                <div class="px-step">
-                    <span class="px-step-badge mint">1</span>
-                    <div><strong>Pick location</strong><span>District, taluk &amp; village</span></div>
-                </div>
-                <span class="px-step-sep" aria-hidden="true">&rarr;</span>
-                <div class="px-step">
-                    <span class="px-step-badge coral">2</span>
-                    <div><strong>Enter survey no.</strong><span>Type, speak, or tap example</span></div>
-                </div>
-                <span class="px-step-sep" aria-hidden="true">&rarr;</span>
-                <div class="px-step">
-                    <span class="px-step-badge blue">3</span>
-                    <div><strong>See risk report</strong><span>Court cases, loans &amp; map</span></div>
-                </div>
-            </div>
-            <div class="section-header">
-                <h2 class="section-title" data-i18n="search_title">Search Land Records</h2>
-                <p class="section-subtitle" data-i18n="search_subtitle">
-                    Select District &rarr; Taluk &rarr; Village and enter Survey Number to perform due diligence.
-                </p>
-            </div>
+        <!-- Inline Search Bar Card -->
+        <div class="search-section" id="search-section">
+            <div class="search-container lg-search-card">
 
             <!-- Voice Control Status Banner -->
             <div class="voice-status-banner" id="voiceStatusBanner" style="display: none;">
@@ -321,37 +234,86 @@
 
                         <!-- Submit Button -->
                         <button type="submit" class="search-btn" id="searchBtn">
-                            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" aria-hidden="true" focusable="false">
-                                <circle cx="11" cy="11" r="8" />
-                                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17" aria-hidden="true" focusable="false">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                <path d="M9 12l2 2 4-4"/>
                             </svg>
-                            <span data-i18n="btn_check_risk">Check Litigation Risk</span>
-                            <span class="px-arrow-circle" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13">
-                                    <path d="M5 12h14M12 5l7 7-7 7" />
-                                </svg>
-                            </span>
+                            <span data-i18n="btn_check_risk">Verify Land Record</span>
                         </button>
                     </div>
 
-                    <!-- Tamil Nadu Example Quick Chips -->
-                    <div class="search-examples">
-                        <span class="examples-title" data-i18n="sample_cases">Example searches</span>
-                        <button type="button" class="example-chip chip-high" data-dist="Coimbatore" data-taluk="Coimbatore South" data-village="Alanthurai (TP)" data-survey="142/1">
-                            Coimbatore &bull; Alanthurai (142/1)
-                        </button>
-                        <button type="button" class="example-chip chip-med" data-dist="Kancheepuram" data-taluk="Sriperumbudur" data-village="Nemili" data-survey="88/2A">
-                            Kancheepuram &bull; Nemili (88/2A)
-                        </button>
-                        <button type="button" class="example-chip chip-low" data-dist="Chennai" data-taluk="Velachery" data-village="Velachery" data-survey="45/1">
-                            Chennai &bull; Velachery (45/1)
-                        </button>
-                        <button type="button" class="example-chip chip-high" data-dist="Madurai" data-taluk="Madurai North" data-village="Othakadai" data-survey="72/3">
-                            Madurai &bull; Othakadai (72/3)
-                        </button>
+                    <!-- Inline Hint + Quick Example Chips -->
+                    <div class="search-examples lg-hint-bar">
+                        <span class="lg-hint-note">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                            <span data-i18n="sample_cases">District, Taluk, Village &amp; Survey Number required. Try an example:</span>
+                        </span>
+                        <div class="lg-chip-row">
+                            <button type="button" class="example-chip chip-high" data-dist="Coimbatore" data-taluk="Coimbatore South" data-village="Alanthurai (TP)" data-survey="142/1">
+                                Coimbatore &bull; 142/1
+                            </button>
+                            <button type="button" class="example-chip chip-med" data-dist="Kancheepuram" data-taluk="Sriperumbudur" data-village="Nemili" data-survey="88/2A">
+                                Kancheepuram &bull; 88/2A
+                            </button>
+                            <button type="button" class="example-chip chip-low" data-dist="Chennai" data-taluk="Velachery" data-village="Velachery" data-survey="45/1">
+                                Chennai &bull; 45/1
+                            </button>
+                            <button type="button" class="example-chip chip-high" data-dist="Madurai" data-taluk="Madurai North" data-village="Othakadai" data-survey="72/3">
+                                Madurai &bull; 72/3
+                            </button>
+                        </div>
                     </div>
                 </div>
             </form>
+
+        </div>
+    </section>
+
+    <!-- Supported Official Data Registries Strip (Matches Reference Image 1) -->
+    <section class="lg-registries-band" id="registries">
+        <div class="lg-registries-inner">
+            <h2 class="lg-registries-heading">Supported Official Data Registries</h2>
+            <div class="lg-registries-grid">
+                <a href="https://ecourts.gov.in" target="_blank" rel="noopener" class="lg-reg-card">
+                    <span class="lg-reg-emblem navy" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20">
+                            <path d="M12 3v18M5 8h14M6 8l-2 6h4l-2-6zM18 8l-2 6h4l-2-6zM8 21h8"/>
+                        </svg>
+                    </span>
+                    <span class="lg-reg-text">
+                        <strong>eCourts Services / NJDG</strong>
+                        <span>(Pending &amp; Disposed Suits)</span>
+                    </span>
+                </a>
+                <a href="https://eservices.tn.gov.in" target="_blank" rel="noopener" class="lg-reg-card">
+                    <span class="lg-reg-emblem forest" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20">
+                            <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/>
+                        </svg>
+                    </span>
+                    <span class="lg-reg-text">
+                        <strong>Tamil Nadu e-Services</strong>
+                        <span>(Patta / Chitta / FMB)</span>
+                    </span>
+                </a>
+                <a href="https://tnreginet.gov.in" target="_blank" rel="noopener" class="lg-reg-card">
+                    <span class="lg-reg-emblem gold" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                            <path d="M9 15l2 2 4-4"/>
+                        </svg>
+                    </span>
+                    <span class="lg-reg-text">
+                        <strong>TNREGINET</strong>
+                        <span>(Encumbrance Certificates)</span>
+                    </span>
+                </a>
+                <div class="lg-reg-card lg-reg-note">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                    <p><strong>100% Deterministic Verification</strong> &mdash; Zero synthetic or fabricated records. Direct reference to statutory public registries.</p>
+                </div>
+            </div>
 
             <div class="utility-row">
             <!-- Recent Searches (this browser only) -->
@@ -516,90 +478,15 @@
                     </div>
                 </div>
 
-                <!-- Deterministic Risk Overview Card -->
-                <div class="risk-card" id="riskCard">
-                    <div class="risk-card-inner">
-                        <div class="risk-gauge-area">
-                            <div class="risk-gauge" id="riskGauge">
-                                <svg viewBox="0 0 200 120" class="gauge-svg" width="200" height="120" aria-hidden="true" focusable="false">
-                                    <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="rgba(255,255,255,0.1)"
-                                        stroke-width="14" stroke-linecap="round" />
-                                    <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="url(#gaugeGradient)"
-                                        stroke-width="14" stroke-linecap="round" id="gaugeArc" stroke-dasharray="251.2"
-                                        stroke-dashoffset="251.2" />
-                                    <defs>
-                                        <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%">
-                                            <stop offset="0%" style="stop-color:#2e7d32" />
-                                            <stop offset="50%" style="stop-color:#92400e" />
-                                            <stop offset="100%" style="stop-color:#c4242a" />
-                                        </linearGradient>
-                                    </defs>
-                                </svg>
-                                <div class="gauge-label">
-                                    <span class="gauge-value" id="gaugeValue">0</span>
-                                    <span class="gauge-unit">/100</span>
-                                </div>
-                            </div>
-                            <div class="risk-level" id="riskLevel">Calculating...</div>
-                            <div class="risk-description" id="riskDescription"></div>
-                            <button type="button" class="risk-formula-toggle" id="riskFormulaToggle"
-                                aria-expanded="false" aria-controls="riskFormulaDetails">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14"
-                                    height="14">
-                                    <circle cx="12" cy="12" r="10"></circle>
-                                    <line x1="12" y1="16" x2="12" y2="12"></line>
-                                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                                </svg>
-                                <span>Scoring Methodology</span>
-                            </button>
-                        </div>
-                        <div class="risk-factors" data-duplicate-removed="true">
-                            <!-- Populated with transparent deterministic factors -->
-                            <div class="risk-breakdown-area">
-                                <div class="risk-factors-header">
-                                    <h4 class="risk-factors-title">Contributory Statutory Factors</h4>
-                                    <span class="risk-formula-badge">Rule-Based 100% Explainable</span>
-                                </div>
-                                <div class="risk-factors" id="riskFactors">
-                                    <!-- Populated with transparent deterministic factors -->
-                                </div>
-                            </div>
-                        </div>
-                        <!-- Collapsible Scoring Methodology Explanation -->
-                        <div class="risk-formula-box" id="riskFormulaDetails" style="display: none;">
-                            <div class="formula-grid">
-                                <div class="formula-item">
-                                    <span class="formula-weight danger">+35 pts</span>
-                                    <span class="formula-text">Active Original Lawsuit (O.S. / Writ / Partition
-                                        claim)</span>
-                                </div>
-                                <div class="formula-item">
-                                    <span class="formula-weight danger">+30 pts</span>
-                                    <span class="formula-text">Interim Injunction / Stay Order restraining property
-                                        transfer</span>
-                                </div>
-                                <div class="formula-item">
-                                    <span class="formula-weight warning">+20 pts</span>
-                                    <span class="formula-text">Active Registered Bank Mortgage / Hypothecation
-                                        (TNREGINET)</span>
-                                </div>
-                                <div class="formula-item">
-                                    <span class="formula-weight danger">+35 pts</span>
-                                    <span class="formula-text">Court Attachment / Execution Proceeding (E.P.)</span>
-                                </div>
-                            </div>
-                            <p class="formula-disclaimer">Cumulative risk score is mathematically bounded between 0
-                                (Clear Title) and 100 (Maximum Litigation Restraint). Zero stochastic guessing.</p>
-                        </div>
-                    </div>
-
-                    <!-- Info Grid -->
-                    <div class="info-grid">
+                <!-- 2-Column Asymmetric Report Layout (Matches Reference Image 2) -->
+                <div class="lg-report-grid">
+                    <!-- LEFT COLUMN: Main Evidence Cards -->
+                    <div class="lg-report-main">
                         <!-- Owner Details Card -->
                         <div class="info-card owner-card" id="ownerCard">
                             <div class="card-header">
                                 <div class="card-icon owner-icon">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" aria-hidden="true" focusable="false">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" aria-hidden="true" focusable="false">
                                         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                                         <circle cx="12" cy="7" r="4" />
                                     </svg>
@@ -615,15 +502,56 @@
                         <div class="info-card land-card" id="landCard">
                             <div class="card-header">
                                 <div class="card-icon land-icon">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" aria-hidden="true" focusable="false">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" aria-hidden="true" focusable="false">
                                         <rect x="3" y="3" width="18" height="18" rx="2" />
                                         <path d="M3 9h18" />
                                         <path d="M9 21V9" />
                                     </svg>
                                 </div>
-                                <h3 data-i18n="card_land">Revenue & Land Details</h3>
+                                <h3 data-i18n="card_land">Revenue &amp; Land Details</h3>
                             </div>
                             <div class="card-body" id="landDetails">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Verified Court Cases Card -->
+                        <div class="info-card court-card" id="courtCard">
+                            <div class="card-header">
+                                <div class="card-icon court-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" aria-hidden="true" focusable="false">
+                                        <path d="M12 3v18M5 8h14M6 8l-2 6h4l-2-6zM18 8l-2 6h4l-2-6zM8 21h8"/>
+                                    </svg>
+                                </div>
+                                <h3 data-i18n="card_court">Active Court Cases</h3>
+                                <div class="card-filter-tabs" id="courtFilterTabs" style="display: none;">
+                                    <button type="button" class="tab-chip active" data-filter="all">All Suits</button>
+                                    <button type="button" class="tab-chip" data-filter="stay">Injunctions</button>
+                                </div>
+                            </div>
+                            <div class="card-body" id="courtCases">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Encumbrance Card -->
+                        <div class="info-card enc-card" id="encCard">
+                            <div class="card-header">
+                                <div class="card-icon enc-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" aria-hidden="true" focusable="false">
+                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                        <polyline points="14 2 14 8 20 8" />
+                                        <line x1="16" y1="13" x2="8" y2="13" />
+                                        <line x1="16" y1="17" x2="8" y2="17" />
+                                    </svg>
+                                </div>
+                                <h3 data-i18n="card_encumbrance">Encumbrance Summary</h3>
+                                <div class="card-filter-tabs" id="encFilterTabs" style="display: none;">
+                                    <button type="button" class="tab-chip active" data-filter="all">All</button>
+                                    <button type="button" class="tab-chip" data-filter="mortgage">Mortgages</button>
+                                </div>
+                            </div>
+                            <div class="card-body" id="encDetails">
                                 <!-- Populated dynamically -->
                             </div>
                         </div>
@@ -632,7 +560,7 @@
                         <div class="info-card map-card" id="mapCard">
                             <div class="card-header">
                                 <div class="card-icon map-icon">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" aria-hidden="true" focusable="false">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" aria-hidden="true" focusable="false">
                                         <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
                                         <line x1="9" y1="3" x2="9" y2="18" />
                                         <line x1="15" y1="6" x2="15" y2="21" />
@@ -654,7 +582,7 @@
                                     role="region"
                                     aria-label="Approximate village location map"
                                     aria-labelledby="mapHeading"
-                                    style="width: 100%; height: 260px; border-radius: var(--radius-sm); border: 1px solid var(--border-glass); background: var(--raised); position: relative; overflow: hidden;">
+                                    style="width: 100%; height: 260px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--raised); position: relative; overflow: hidden;">
                                 </div>
                                 <div class="map-overlay-legend">
                                     <span class="legend-dot" id="legendDot"></span>
@@ -673,64 +601,95 @@
                                     rel="noopener">eservices.tn.gov.in</a>.
                             </div>
                         </div>
+                    </div>
 
-                        <!-- Verified Court Cases Card -->
-                        <div class="info-card court-card" id="courtCard">
-                            <div class="card-header">
-                                <div class="card-icon court-icon">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" aria-hidden="true" focusable="false">
-                                        <path d="M12 2L2 7l10 5 10-5-10-5z" />
-                                        <path d="M2 17l10 5 10-5" />
-                                        <path d="M2 12l10 5 10-5" />
-                                    </svg>
+                    <!-- RIGHT COLUMN: Risk Score, AI Legal Analyst & Audit Trail Sidebar -->
+                    <aside class="lg-report-sidebar">
+                        <!-- Deterministic Risk Assessment Card -->
+                        <div class="risk-card" id="riskCard">
+                            <div class="risk-card-inner">
+                                <div class="risk-gauge-area">
+                                    <div class="lg-risk-head">
+                                        <span class="lg-risk-title">Deterministic Risk Assessment</span>
+                                    </div>
+                                    <div class="risk-gauge" id="riskGauge">
+                                        <svg viewBox="0 0 200 120" class="gauge-svg" width="200" height="120" aria-hidden="true" focusable="false">
+                                            <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="rgba(22,61,45,0.1)"
+                                                stroke-width="14" stroke-linecap="round" />
+                                            <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="url(#gaugeGradient)"
+                                                stroke-width="14" stroke-linecap="round" id="gaugeArc" stroke-dasharray="251.2"
+                                                stroke-dashoffset="251.2" />
+                                            <defs>
+                                                <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                                    <stop offset="0%" style="stop-color:#15803d" />
+                                                    <stop offset="50%" style="stop-color:#b45309" />
+                                                    <stop offset="100%" style="stop-color:#b91c1c" />
+                                                </linearGradient>
+                                            </defs>
+                                        </svg>
+                                        <div class="gauge-label">
+                                            <span class="gauge-value" id="gaugeValue">0</span>
+                                            <span class="gauge-unit">/100</span>
+                                        </div>
+                                    </div>
+                                    <div class="risk-level" id="riskLevel">Calculating...</div>
+                                    <div class="risk-description" id="riskDescription"></div>
+                                    <button type="button" class="risk-formula-toggle" id="riskFormulaToggle"
+                                        aria-expanded="false" aria-controls="riskFormulaDetails">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14"
+                                            height="14">
+                                            <circle cx="12" cy="12" r="10"></circle>
+                                            <line x1="12" y1="16" x2="12" y2="12"></line>
+                                            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                                        </svg>
+                                        <span>Scoring Methodology</span>
+                                    </button>
                                 </div>
-                                <h3 data-i18n="card_court">Verified Court Proceedings</h3>
-                                <div class="card-filter-tabs" id="courtFilterTabs" style="display: none;">
-                                    <button type="button" class="tab-chip active" data-filter="all">All Suits</button>
-                                    <button type="button" class="tab-chip" data-filter="stay">Injunctions</button>
+                                <div class="risk-breakdown-area">
+                                    <div class="risk-factors-header">
+                                        <h4 class="risk-factors-title">Contributory Factors</h4>
+                                        <span class="risk-formula-badge">Rule-Based</span>
+                                    </div>
+                                    <div class="risk-factors" id="riskFactors">
+                                        <!-- Populated with transparent deterministic factors -->
+                                    </div>
                                 </div>
                             </div>
-                            <div class="card-body" id="courtCases">
-                                <!-- Populated dynamically -->
-                            </div>
-                        </div>
-
-                        <!-- Encumbrance Card -->
-                        <div class="info-card enc-card" id="encCard">
-                            <div class="card-header">
-                                <div class="card-icon enc-icon">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" aria-hidden="true" focusable="false">
-                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                                        <polyline points="14 2 14 8 20 8" />
-                                        <line x1="16" y1="13" x2="8" y2="13" />
-                                        <line x1="16" y1="17" x2="8" y2="17" />
-                                    </svg>
+                            <!-- Collapsible Scoring Methodology Explanation -->
+                            <div class="risk-formula-box" id="riskFormulaDetails" style="display: none;">
+                                <div class="formula-grid">
+                                    <div class="formula-item">
+                                        <span class="formula-weight danger">+35 pts</span>
+                                        <span class="formula-text">Active Original Lawsuit (O.S. / Writ / Partition claim)</span>
+                                    </div>
+                                    <div class="formula-item">
+                                        <span class="formula-weight danger">+30 pts</span>
+                                        <span class="formula-text">Interim Injunction / Stay Order restraining transfer</span>
+                                    </div>
+                                    <div class="formula-item">
+                                        <span class="formula-weight warning">+20 pts</span>
+                                        <span class="formula-text">Active Registered Bank Mortgage (TNREGINET)</span>
+                                    </div>
+                                    <div class="formula-item">
+                                        <span class="formula-weight danger">+35 pts</span>
+                                        <span class="formula-text">Court Attachment / Execution Proceeding (E.P.)</span>
+                                    </div>
                                 </div>
-                                <h3 data-i18n="card_encumbrance">Registered Encumbrances</h3>
-                                <div class="card-filter-tabs" id="encFilterTabs" style="display: none;">
-                                    <button type="button" class="tab-chip active" data-filter="all">All</button>
-                                    <button type="button" class="tab-chip" data-filter="mortgage">Mortgages</button>
-                                </div>
-                            </div>
-                            <div class="card-body" id="encDetails">
-                                <!-- Populated dynamically -->
+                                <p class="formula-disclaimer">Cumulative risk score is bounded between 0 (Clear Title) and 100 (Maximum Restraint). Zero stochastic guessing.</p>
                             </div>
                         </div>
 
                         <!-- AI Legal Analyst Insights Card -->
-                        <div class="info-card ai-analyst-card" id="aiAnalystCard" style="grid-column: span 2;">
+                        <div class="info-card ai-analyst-card" id="aiAnalystCard">
                             <div class="card-header">
                                 <div class="card-icon ai-icon">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" aria-hidden="true" focusable="false">
-                                        <path
-                                            d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-                                        <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
-                                        <line x1="12" y1="22.08" x2="12" y2="12" />
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" aria-hidden="true" focusable="false">
+                                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                                     </svg>
                                 </div>
-                                <h3 data-i18n="card_ai">AI Legal Analyst Due Diligence Notes</h3>
+                                <h3 data-i18n="card_ai">AI Legal Analyst Panel</h3>
                                 <div class="ai-header-controls">
-                                    <span class="ai-badge" id="aiModelBadge">Verified Reasoning Mode</span>
+                                    <span class="ai-badge" id="aiModelBadge">Context-Bound</span>
                                     <button type="button" class="ai-copy-btn" id="copyAiAnalysisBtn"
                                         title="Copy AI Analysis" aria-label="Copy AI Analysis">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -738,7 +697,7 @@
                                             <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
                                             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
                                         </svg>
-                                        <span>Copy Analysis</span>
+                                        <span>Copy</span>
                                     </button>
                                 </div>
                             </div>
@@ -746,42 +705,42 @@
                                 <!-- Populated dynamically -->
                             </div>
                         </div>
-                    </div>
 
-                    <!-- Verified Data Sources & Reference Section -->
-                    <div class="sources-card" id="sourcesCard">
-                        <div class="card-header">
-                            <div class="card-icon source-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" aria-hidden="true" focusable="false">
-                                    <polyline points="9 11 12 14 22 4" />
-                                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-                                </svg>
+                        <!-- Document Audit Trail Card -->
+                        <div class="sources-card" id="sourcesCard">
+                            <div class="card-header">
+                                <div class="card-icon source-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" aria-hidden="true" focusable="false">
+                                        <polyline points="9 11 12 14 22 4" />
+                                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                                    </svg>
+                                </div>
+                                <h3 data-i18n="card_sources">Document Audit Trail</h3>
                             </div>
-                            <h3 data-i18n="card_sources">Data Sources & Document Audit Trail</h3>
+                            <div class="card-body" id="sourcesList">
+                                <!-- Populated dynamically -->
+                            </div>
                         </div>
-                        <div class="card-body" id="sourcesList">
-                            <!-- Populated dynamically -->
-                        </div>
-                    </div>
+                    </aside>
+                </div>
 
-                    <!-- Legal Disclaimer -->
-                    <div class="disclaimer">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20"
-                            height="20">
-                            <circle cx="12" cy="12" r="10" />
-                            <line x1="12" y1="16" x2="12" y2="12" />
-                            <line x1="12" y1="8" x2="12.01" y2="8" />
-                        </svg>
-                        <p>
-                            <strong>Statutory Disclaimer:</strong> This application provides information for preliminary
-                            due diligence and is not legal advice. Absence of a result does not guarantee that a
-                            property is free from litigation, family partition claims, or unrecorded encumbrances.
-                            Always verify official certified documents with an enrolled advocate before entering any
-                            transaction.
-                        </p>
-                    </div>
+                <!-- Legal Disclaimer -->
+                <div class="disclaimer">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="12" y1="16" x2="12" y2="12" />
+                        <line x1="12" y1="8" x2="12.01" y2="8" />
+                    </svg>
+                    <p>
+                        <strong>Statutory Disclaimer:</strong> This application provides information for preliminary
+                        due diligence and is not legal advice. Absence of a result does not guarantee that a
+                        property is free from litigation, family partition claims, or unrecorded encumbrances.
+                        Always verify official certified documents with an enrolled advocate before entering any
+                        transaction.
+                    </p>
                 </div>
             </div>
+        </div>
     </section>
 
     <!-- Features Section -->
